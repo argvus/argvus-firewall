@@ -136,7 +136,7 @@ Only the `publish` job uses this secret. If it is missing, that job fails with
 4. `release.yml` runs two jobs:
    - `package`: validates the tag and `url`, runs `make validate`, installs the
      non-ARGVUS `makedepends`/`checkdepends`, builds with `updpkgsums` and
-     `makepkg --nodeps`, lints with `namcap`, writes `SHA256SUMS`, and uploads the package and `SHA256SUMS` as a workflow artifact kept for one day, which `orbitbits/packaging` downloads. No GitHub Release is created.
+     `makepkg --nodeps`, lints with `namcap`, writes `SHA256SUMS`, and uploads the package and `SHA256SUMS` as a workflow artifact kept for one day, which `orbitbits/packaging` downloads. The package job also creates a GitHub Release for the tag with generated release notes; GitHub attaches only the source archives, and no package file and no `SHA256SUMS` is attached to it.
    - `publish`: sends a `publish-package` request to `orbitbits/packaging`
      (package type `arch`, source repository, run ID and artifact name). That
      repository validates the package, signs it and publishes it to
