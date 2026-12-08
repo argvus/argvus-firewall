@@ -16,7 +16,7 @@ Select the context of the failure:
 - [ ] Local install (`make install`)
 - [ ] CI validation (`.github/workflows/ci.yml`)
 - [ ] CI release (`.github/workflows/release.yml`)
-- [ ] Published package (`argvus/packages`)
+- [ ] Published package (`orbitbits/packaging`)
 
 **To Reproduce**
 Steps to reproduce the behavior:

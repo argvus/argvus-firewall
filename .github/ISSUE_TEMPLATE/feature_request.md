@@ -21,7 +21,7 @@ A clear and concise description of any alternative solutions or workarounds.
 - [ ] Packaging / PKGBUILD behavior
 - [ ] Local build tooling (`tools/sh/`, `Makefile`)
 - [ ] CI / release workflow (`.github/workflows/`)
-- [ ] Repository metadata (dependencies, signing, `argvus/packages`)
+- [ ] Repository metadata (dependencies, signing, `orbitbits/packaging`)
 - [ ] Documentation (README, DEVELOPMENT, [CONTRIBUTING](https://github.com/argvus/.github/blob/main/CONTRIBUTING.md))
 
 **Additional context**

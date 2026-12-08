@@ -20,8 +20,10 @@ permissions:
 
 jobs:
   package:
-    name: Build and publish Arch Linux Package
+    name: Build and release Arch Linux package
     runs-on: ubuntu-latest
+    outputs:
+      artifact: ${{ steps.checksums.outputs.artifact }}
     container: archlinux:base-devel
     permissions:
       contents: write
@@ -29,7 +31,7 @@ jobs:
     steps:
       - name: Install packaging tools
         run: |
-          pacman -Syu --noconfirm --needed git gnupg namcap pacman-contrib sudo
+          pacman -Syu --noconfirm --needed git namcap pacman-contrib sudo
 
       - name: Checkout source
         uses: actions/checkout@v7
@@ -62,8 +64,27 @@ jobs:
             exit 1
           fi
 
+          if [[ "$version" =~ ^0\.0\.0($|[._+-]) ]]; then
+            echo "::error::0.0.0 is a development version and is never released." >&2
+            exit 1
+          fi
+
           sed -i "s/^pkgver=.*/pkgver=${version}/" "packaging/arch/remote/PKGBUILD"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Install build dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          # makepkg runs with --nodeps because ARGVUS packages cannot be installed
+          # during a release, so the other build requirements are installed here.
+          cd "packaging/arch/remote"
+          srcinfo="$(sudo -u builder makepkg --printsrcinfo)"
+          mapfile -t deps < <(awk -F' = ' '$1 ~ /^\t(make|check)depends(_x86_64)?$/ {print $2}' <<<"$srcinfo" |
+            sed -E '/^argvus($|[-<>=])/d' | sort -u)
+          if (( ${#deps[@]} )); then
+            pacman -S --noconfirm --needed "${deps[@]}"
+          fi
 
       - name: Validate repository
         shell: bash
@@ -89,7 +110,6 @@ jobs:
           {
             echo "pkg_file=${pkg_file}"
             echo "pkg_name=$(basename "$pkg_file")"
-            echo "pkg_sig_file=${pkg_file}.sig"
           } >> "$GITHUB_ENV"
 
       - name: Lint package with namcap
@@ -98,45 +118,15 @@ jobs:
           set -euo pipefail
           sudo -u builder namcap "${pkg_file}"
 
-      - name: Sign package
+      - name: Write checksums
+        id: checksums
         shell: bash
-        env:
-          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
-          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
-          GPG_KEY_ID: ${{ secrets.GPG_KEY_ID }}
         run: |
           set -euo pipefail
-
-          [ -n "${GPG_PRIVATE_KEY:-}" ] || { echo "::error::GPG_PRIVATE_KEY secret is not set"; exit 1; }
-          [ -n "${GPG_PASSPHRASE:-}" ] || { echo "::error::GPG_PASSPHRASE secret is not set"; exit 1; }
-          [ -n "${GPG_KEY_ID:-}" ] || { echo "::error::GPG_KEY_ID secret is not set"; exit 1; }
-
-          export GNUPGHOME
-          GNUPGHOME="$(mktemp -d)"
-          chmod 700 "$GNUPGHOME"
-
-          printf '%s' "$GPG_PRIVATE_KEY" | gpg --batch --import
-          IMPORTED_GPG_KEY_ID="$(gpg --batch --list-secret-keys --with-colons | awk -F: '/^sec:/ { print $5; exit }')"
-          [ -n "$IMPORTED_GPG_KEY_ID" ] || { echo "::error::No secret GPG key was imported"; exit 1; }
-          IMPORTED_GPG_FINGERPRINT="$(gpg --batch --list-secret-keys --with-colons | awk -F: '$1 == "fpr" { print $10; exit }')"
-          [ "$IMPORTED_GPG_KEY_ID" = "$GPG_KEY_ID" ] || [ "$IMPORTED_GPG_FINGERPRINT" = "$GPG_KEY_ID" ] || { echo "::error::Imported GPG key does not match GPG_KEY_ID"; exit 1; }
-
-          rm -f "${pkg_file}.sig"
-          printf '%s' "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --local-user "$GPG_KEY_ID" --detach-sign "$pkg_file"
-
-      - name: Verify package signature
-        shell: bash
-        env:
-          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
-        run: |
-          set -euo pipefail
-
-          export GNUPGHOME
-          GNUPGHOME="$(mktemp -d)"
-          chmod 700 "$GNUPGHOME"
-          printf '%s' "$GPG_PRIVATE_KEY" | gpg --batch --import
-
-          gpg --batch --verify "${pkg_sig_file}" "${pkg_file}"
+          cd "$(dirname "$pkg_file")"
+          sha256sum "$pkg_name" > SHA256SUMS
+          echo "sums_file=$(dirname "$pkg_file")/SHA256SUMS" >> "$GITHUB_ENV"
+          echo "artifact=${pkg_name}" >> "$GITHUB_OUTPUT"
 
       - name: Upload temporary package artifact
         uses: actions/upload-artifact@v7
@@ -144,78 +134,9 @@ jobs:
           name: ${{ env.pkg_name }}
           path: |
             ${{ env.pkg_file }}
-            ${{ env.pkg_sig_file }}
+            ${{ env.sums_file }}
           if-no-files-found: error
-          retention-days: 1
-
-      - name: Checkout packages repository
-        uses: actions/checkout@v7
-        with:
-          repository: argvus/packages
-          path: packages-repo
-          token: ${{ secrets.PACKAGES_REPO_TOKEN }}
-
-      - name: Publish package to argvus/packages
-        shell: bash
-        env:
-          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
-          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
-          GPG_KEY_ID: ${{ secrets.GPG_KEY_ID }}
-        run: |
-          set -euo pipefail
-
-          [ -n "${GPG_PRIVATE_KEY:-}" ] || { echo "::error::GPG_PRIVATE_KEY secret is not set"; exit 1; }
-          [ -n "${GPG_PASSPHRASE:-}" ] || { echo "::error::GPG_PASSPHRASE secret is not set"; exit 1; }
-          [ -n "${GPG_KEY_ID:-}" ] || { echo "::error::GPG_KEY_ID secret is not set"; exit 1; }
-
-          export GNUPGHOME
-          GNUPGHOME="$(mktemp -d)"
-          chmod 700 "$GNUPGHOME"
-          printf '%s' "$GPG_PRIVATE_KEY" | gpg --batch --import
-          IMPORTED_GPG_KEY_ID="$(gpg --batch --list-secret-keys --with-colons | awk -F: '/^sec:/ { print $5; exit }')"
-          [ -n "$IMPORTED_GPG_KEY_ID" ] || { echo "::error::No secret GPG key was imported"; exit 1; }
-          IMPORTED_GPG_FINGERPRINT="$(gpg --batch --list-secret-keys --with-colons | awk -F: '$1 == "fpr" { print $10; exit }')"
-          [ "$IMPORTED_GPG_KEY_ID" = "$GPG_KEY_ID" ] || [ "$IMPORTED_GPG_FINGERPRINT" = "$GPG_KEY_ID" ] || { echo "::error::Imported GPG key does not match GPG_KEY_ID"; exit 1; }
-
-          gpg_sign() {
-            local target="$1"
-            rm -f "${target}.sig"
-            printf '%s' "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --local-user "$GPG_KEY_ID" --detach-sign "$target"
-          }
-
-          repo_dir="$GITHUB_WORKSPACE/packages-repo/public/arch/x86_64"
-          mkdir -p "$repo_dir"
-          cp "$GITHUB_WORKSPACE/${pkg_file}" "$repo_dir/${pkg_name}"
-          cp "$GITHUB_WORKSPACE/${pkg_sig_file}" "$repo_dir/${pkg_name}.sig"
-
-          cd "$repo_dir"
-          repo-add -R argvus.db.tar.gz "$pkg_name"
-          gpg_sign argvus.db.tar.gz
-          gpg_sign argvus.files.tar.gz
-          gpg_sign argvus.db
-          gpg_sign argvus.files
-
-          cd "$GITHUB_WORKSPACE/packages-repo"
-          git config --global --add safe.directory "$PWD"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/arch/x86_64
-
-          if git diff --cached --quiet -- public/arch/x86_64; then
-            echo "No package repository changes to publish."
-            exit 0
-          fi
-
-          git commit -m "Publish package ${{ steps.version.outputs.version }}"
-          for attempt in 1 2 3 4 5; do
-            if git pull --rebase --quiet && git push --quiet; then
-              break
-            fi
-            if [ "$attempt" = 5 ]; then
-              echo "::error::could not publish after 5 attempts"; exit 1
-            fi
-            sleep $((attempt * 5))
-          done
+          retention-days: 7
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
@@ -225,6 +146,31 @@ jobs:
           generate_release_notes: true
           files: |
             ${{ env.pkg_file }}
-            ${{ env.pkg_sig_file }}
+            ${{ env.sums_file }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  publish:
+    name: Publish to packages.orbitbits.com
+    needs: package
+    runs-on: ubuntu-latest
+    permissions: {}
+
+    steps:
+      # orbitbits/packaging downloads the artifact of this run, then validates,
+      # signs and publishes it. No signing key is needed here.
+      - name: Request publication
+        env:
+          GH_TOKEN: ${{ secrets.ORBITBITS_PACKAGING_TOKEN }}
+          ARTIFACT: ${{ needs.package.outputs.artifact }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::The ORBITBITS_PACKAGING_TOKEN secret is not set"
+            exit 1
+          fi
+          gh api repos/orbitbits/packaging/dispatches \
+            -f event_type=publish-package \
+            -f 'client_payload[package_type]=arch' \
+            -f "client_payload[source_repository]=${GITHUB_REPOSITORY}" \
+            -f "client_payload[run_id]=${GITHUB_RUN_ID}" \
+            -f "client_payload[artifact_pattern]=${ARTIFACT}"
