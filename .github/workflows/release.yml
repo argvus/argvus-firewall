@@ -31,7 +31,7 @@ jobs:
     steps:
       - name: Install packaging tools
         run: |
-          pacman -Syu --noconfirm --needed git namcap pacman-contrib sudo
+          pacman -Syu --noconfirm --needed git namcap pacman-contrib shellcheck sudo
 
       - name: Checkout source
         uses: actions/checkout@v7
@@ -43,6 +43,14 @@ jobs:
           useradd --create-home --shell /bin/bash builder
           printf 'builder ALL=(ALL) NOPASSWD: ALL\n' >/etc/sudoers.d/builder
           chown -R builder:builder "$GITHUB_WORKSPACE"
+
+      # Runs on the untouched checkout (the version step below changes the remote
+      # PKGBUILD only) and as builder, because makepkg refuses to run as root.
+      - name: Validate repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo -u builder env HOME=/home/builder make validate
 
       - name: Prepare PKGBUILD version
         id: version
@@ -85,12 +93,6 @@ jobs:
           if (( ${#deps[@]} )); then
             pacman -S --noconfirm --needed "${deps[@]}"
           fi
-
-      - name: Validate repository
-        shell: bash
-        run: |
-          set -euo pipefail
-          make validate
 
       - name: Build package
         shell: bash
