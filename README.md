@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/argvus/argvus-firewall/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/argvus/argvus-firewall/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/argvus/argvus-firewall)](./LICENSE)
-[![Language: Shell](https://img.shields.io/badge/Shell-POSIX-4EAA25?logo=gnubash&logoColor=white)](https://www.gnu.org/software/bash/)
+[![Language: Rust](https://img.shields.io/badge/Rust-1.100.1-DEA584?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Platform: Arch Linux | Wayland](https://img.shields.io/badge/platform-Arch%20Linux%20%7C%20Wayland-1793D1?logo=archlinux&logoColor=white)](https://archlinux.org/)
 [![Pull requests](https://img.shields.io/github/issues-pr/argvus/argvus-firewall)](https://github.com/argvus/argvus-firewall/pulls)
 [![Issues](https://img.shields.io/github/issues/argvus/argvus-firewall)](https://github.com/argvus/argvus-firewall/issues)
@@ -13,68 +13,62 @@
 
 </div>
 
-iptables-based firewall management tool for the ARGVUS desktop.
-
-The package provides a configurable POSIX shell firewall using `iptables` and
-`ip6tables`, with a Python management API for safe configuration and rules
-updates.
+Firewall for the ARGVUS desktop. It decides which connections from other
+computers reach this one, with rules read from top to bottom, protection
+options and a list of blocked connections. It is available as a window, a
+terminal interface and a command line, all of them sharing the same core.
 
 ## Features
 
-- SYN flood, DDoS, port-scan and malformed-packet protection
-- Anti-spoofing, IPv6 protection and sysctl hardening
-- Configurable protection levels and detailed logging
-- SSH and Samba access control with optional IP allowlists
-- NAT masquerading and custom rules from `/etc/argvus/firewall/rules.fw`
+- Rules for a service or for ports (TCP, UDP or both), with service presets
+  such as SSH, HTTP / HTTPS or Samba
+- Access by anyone, the local network, any IPv4 address or specific addresses,
+  with an optional interface
+- nftables (default) or iptables backend, with IPv4 and IPv6 rules
+- Protection options: answer pings, device discovery, limit new connections,
+  block port scans, check the origin of packets and log blocked connections
+- Protection profiles Home, Public network and Custom
+- Listening page (programs that wait for connections) and Blocked page
+- Safe changes: new rules must be kept within 30 seconds, otherwise the
+  previous ones return
+- Internet connection sharing (IPv4)
+- Import of the configuration of the previous version
+- Control Center integration and polkit authorization for changes
 
-## Configuration and usage
+## Install and build
 
-The installed configuration is `/etc/argvus/firewall/config.conf`.
-
-```sh
-sudo argvus firewall on
-sudo argvus firewall off
-sudo argvus firewall status
-sudo argvus firewall config
-sudo argvus firewall rules
-sudo argvus firewall manage        # structured interface (see the documentation)
-sudo systemctl enable --now argvus-firewall
-```
-
-## Repository layout
-
-```text
-packaging/arch/{ci,local}/  release and local PKGBUILDs
-packaging/arch/common/      shared packaging functions and install hook
-src/                        installed firewall payload
-tests/                      management and shell integration tests
-tools/sh/                   local build and validation scripts
-build/                      ignored build outputs
-```
-
-## Build and validation
-
-On Arch Linux or a compatible distribution:
+Requires Arch Linux. The package depends on `argvus`. Building needs the
+`argvus` workspace checked out next to this repository (`../argvus`).
 
 ```sh
-sudo pacman -S --needed base-devel git iptables python shellcheck
-make validate
-make build
+make build      # validates and creates the package in build/dist/
+make install    # sudo pacman -U build/dist/*.zst
 ```
 
-`make build` creates a deterministic source archive under
-`build/artifacts/` and the package under `build/dist/`. Install a locally
-built package with `make install`.
-
-For metadata-only checks:
+## Usage
 
 ```sh
-makepkg -p packaging/arch/remote/PKGBUILD --printsrcinfo
-makepkg -p packaging/arch/local/PKGBUILD --printsrcinfo
+argvus firewall             # opens the preferred interface
+argvus firewall --gui       # the window
+argvus firewall --tui       # the terminal interface
+argvus firewall status      # state, backend and warnings
+argvus firewall rules       # rules, in the order they are read
+argvus firewall on          # turn on (asks to keep the rules)
+argvus firewall off         # turn off
 ```
 
-See [DEVELOPMENT.md](DEVELOPMENT.md) and
-[packaging/arch/README.md](packaging/arch/README.md) for the release layout.
+See the documentation for `apply`, `export` and `status --json`.
+
+## Configuration
+
+The saved configuration is `/etc/argvus/firewall/firewall.toml`. Change it
+through the application, or load a file with `argvus firewall apply FILE`.
+
+## Documentation
+
+- User guide: [docs/en/index.md](docs/en/index.md). The same page is available
+  in every language under `docs/`.
+- Development, tests, helper protocol and packaging: [DEVELOPMENT.md](DEVELOPMENT.md)
 
 ## Contributing and policies
 

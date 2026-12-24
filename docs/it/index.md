@@ -2,10 +2,84 @@
 title: Firewall
 description: Ispezionare e controllare il servizio firewall ARGVUS.
 ---
-`argvus-firewall` fornisce il comando del firewall e il servizio di sistema `argvus-firewall.service`. La sua configurazione si trova sotto `/etc/argvus/firewall/`.
 
-Il firewall mantiene impostazioni e regole in una bozza. Salva scrive entrambe e riavvia il servizio. Annulla scarta la bozza. Riavvia applica i file salvati.
+ARGVUS Firewall decide quali connessioni da altri computer raggiungono questo. La finestra, l'interfaccia da terminale e la riga di comando usano le stesse regole.
 
-Il comando supporta le azioni operative `on`, `off`, `status`, `config`, `rules` e l'interfaccia strutturata `manage`. Le modifiche amministrative possono richiedere l'autorizzazione polkit.
+## Apertura
 
-Le porte TCP e UDP locali vengono aperte con `OPEN_PORTS_TCP` e `OPEN_PORTS_UDP` in `/etc/argvus/firewall/config.conf`, o nella pagina di amministrazione del firewall del Centro di Controllo come **porte TCP** e **porte UDP**. Ogni valore è una lista separata da virgola di porte da 1 a 65535, come `3000,8080`. Vuoto significa nessuna porta aggiuntiva. Ogni porta accetta nuove connessioni su qualsiasi interfaccia.
+Apri **ARGVUS Firewall** dal menu delle applicazioni, esegui `argvus firewall` oppure usa nel Centro di Controllo Amministrazione del sistema > Firewall > Apri ARGVUS Firewall. Senza opzioni si apre l'interfaccia scelta in Centro di Controllo > Aspetto > Stile applicazioni > Interfacce applicazioni > ARGVUS Firewall; il predefinito è il terminale. Usa `--gui` o `--tui` per forzarne una. Senza schermo si apre sempre l'interfaccia da terminale.
+
+## Pagine
+
+- **Panoramica**: l'interruttore **Firewall**, **Avvia con il sistema**, il **Profilo di protezione** e **Altre connessioni in ingresso** (Blocca o Consenti), che vale quando nessuna regola corrisponde.
+- **Regole**: le tue regole, lette dall'alto in basso. Decide la prima regola che corrisponde.
+- **In ascolto**: programmi che attendono connessioni e chi può raggiungerli.
+- **Blocchi**: connessioni rifiutate nelle ultime 24 ore. Richiede **Registra le connessioni bloccate** nella pagina Avanzate e legge il journal di sistema, quindi il tuo utente deve appartenere al gruppo `wheel` o `systemd-journal`.
+- **Avanzate**: **Backend**, le opzioni di protezione, **Condividi la connessione a Internet**, **Interfaccia preferita** e l'esportazione e importazione della configurazione.
+
+I profili **Casa**, **Rete pubblica** e **Personalizzato** riempiono solo le opzioni della pagina Avanzate; non vengono salvati.
+
+Scorciatoie: nella finestra, Ctrl+1 a Ctrl+5 cambiano pagina, Ctrl+N crea una regola, Ctrl+F cerca, Ctrl+S applica e F5 scarta. Nel terminale, i tasti da 1 a 5 cambiano pagina, `n` crea una regola, `/` cerca, `a` applica, `u` scarta e `?` mostra l'aiuto.
+
+## Creare una regola
+
+Per consentire la porta 8080 solo alla rete locale:
+
+1. Apri **Regole** e scegli **Nuova regola**.
+2. Imposta **Azione** su **Consenti**.
+3. Imposta **Protocollo** su TCP.
+4. Inserisci `8080` in **Porte**.
+5. In **Chi può accedere?**, scegli **Rete locale**.
+6. Scegli **Salva regola**, poi applica le modifiche.
+
+**Nome** è facoltativo; se è vuoto, si usano le porte come nome. **Interfaccia** è facoltativa, per esempio `eno1`, `wlan0` o `virbr*`. I preset di servizio, come SSH o Samba, riempiono le porte al posto tuo. Le porte accettano valori singoli e intervalli, come `80, 443, 5000-5010`. In **Chi può accedere?** ci sono Chiunque, Rete locale, Chiunque (IPv4) e Solo questi indirizzi, come `192.168.0.0/24, 10.0.0.5`. Una regola vale per IPv4 e IPv6, tranne Chiunque (IPv4), che copre solo IPv4.
+
+## Applicare le modifiche in sicurezza
+
+Le modifiche restano in una bozza finché non le applichi. Con il firewall acceso, le nuove regole entrano subito in uso e hai 30 secondi per mantenerle. Senza risposta, o se il programma si chiude, tornano le regole precedenti e il file di configurazione non cambia. Il file viene salvato solo dopo la conferma. Una modifica che rinomina soltanto una regola o ne disattiva una non chiede conferma. Con il firewall spento, applicare si limita a salvare il file.
+
+## Scegliere il backend
+
+In **Avanzate**, **Backend** sceglie il programma che carica le regole:
+
+- **nftables** (consigliato) le mantiene in una tabella propria, `inet argvus_firewall`.
+- **iptables**, per compatibilità, le mantiene in catene chiamate `ARGVUS-*`.
+
+Cambiando, le regole passano all'altro backend. Le regole di altri programmi, come Docker, libvirt o le VPN, non vengono modificate. Usa un solo firewall: se ufw o firewalld è attivo, ARGVUS mostra un avviso di conflitto.
+
+## Comandi
+
+- `argvus firewall` apre l'interfaccia preferita.
+- `argvus firewall on [--yes]` accende il firewall. Senza `--yes`, chiede se mantenere le regole.
+- `argvus firewall off` lo spegne.
+- `argvus firewall status [--json]` mostra lo stato, il backend e gli avvisi.
+- `argvus firewall rules` elenca le regole nell'ordine in cui vengono lette.
+- `argvus firewall apply FILE [--yes]` carica un file di configurazione e chiede se mantenerlo.
+- `argvus firewall export` stampa la configurazione.
+
+Quando viene chiesto in un terminale, rispondi `y` o `yes` entro 30 secondi. Senza terminale e senza `--yes`, le nuove regole vengono annullate. Le modifiche chiedono la password tramite polkit; leggere lo stato non la chiede, in una sessione locale attiva.
+
+## Configurazione e file
+
+- `/etc/argvus/firewall/firewall.toml` è la configurazione salvata e l'unica fonte delle regole. Modificala dall'applicazione, oppure esporta una copia, modificala e caricala con `argvus firewall apply FILE`.
+- `argvus-firewall.service` carica le regole salvate all'avvio, prima che la rete sia attiva. Solo il suo helper, `/usr/lib/argvus-firewall/helper`, viene eseguito come root, tramite polkit.
+- `/var/lib/argvus-firewall/migration.json` conserva il rapporto di un'importazione finché non viene chiuso.
+
+## Aggiornamento dalla versione precedente
+
+La versione precedente (0.0.0) usava `config.conf` e `rules.fw`. Al primo avvio o salvataggio con questa versione, quando non esiste `firewall.toml`, ARGVUS importa `config.conf` e le righe `iptables ... INPUT ... ACCEPT` e `DROP` riconosciute in `rules.fw`.
+
+- Le righe non riconosciute compaiono nel rapporto di importazione e non vengono più eseguite. Crea regole equivalenti se ti servono.
+- I file originali non vengono modificati né cancellati.
+- Ciò che la versione precedente consentiva a tutti diventa una regola per qualsiasi indirizzo IPv4.
+- Le porte 80 e 443, che la versione precedente lasciava aperte senza mostrarlo, diventano una regola visibile. Rimuovila se questo computer non è un server web.
+- Le regole lasciate dalla versione precedente vengono sostituite quando accendi il firewall.
+
+## Risoluzione dei problemi
+
+- **Fuori dal sistema dopo l'applicazione.** Non mantenere regole che ti bloccano: dopo 30 secondi tornano quelle precedenti. Se le hai mantenute e perso l'accesso, accedi localmente ed esegui `argvus firewall off`, oppure usa l'interruttore **Firewall**.
+- **Stato "Modificato".** Un altro programma ha cambiato le regole. Spegni e riaccendi il firewall per ripristinarle.
+- **Conflitto.** Un altro firewall è attivo. Disattiva ufw o firewalld in modo che ne resti uno solo.
+- **Docker.** Le porte pubblicate da Docker non passano da queste regole. L'avviso compare finché esiste l'interfaccia `docker0`. Limita quelle porte nelle impostazioni di Docker.
+- **Pagina Blocchi vuota o errore di accesso.** Attiva **Registra le connessioni bloccate**, aggiungi il tuo utente a `wheel` o `systemd-journal` e accedi di nuovo.
+- **Tutto bloccato.** La configurazione salvata non è stata letta, quindi si usano le regole predefinite. L'avviso indica il motivo; correggi o salva di nuovo il file.

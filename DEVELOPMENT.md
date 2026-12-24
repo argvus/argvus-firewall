@@ -1,174 +1,167 @@
 # Development
 
-Guide for developers who want to install, build, compile and publish this
-package (part of the [ARGVUS](https://gitlab.com/argvus/) organization).
+Guide for developers who build, test and package ARGVUS Firewall.
 
-## Project layout
+## Requirements
 
-```text
-packaging/
-  arch/
-    remote/       PKGBUILD used by GitHub Actions (release built from a tag)
-    local/     PKGBUILD used for local builds (from the working tree)
-src/           package payload (usr/ tree that is installed into /usr/)
-tools/
-  sh/
-    pkgbuild_local.sh   creates the local archive and runs makepkg
-    validate.sh         required repository and metadata checks
-packaging/arch/common/
-  functions.sh          shared source-tree normalization for both PKGBUILDs
-build/         build outputs (git-ignored)
-  artifacts/   source .tar.gz + src/ + pkg/ (kept for inspection)
-  dist/        final .pkg.tar.zst (ready to install / publish)
-.github/workflows/
-  ci.yml       validates PKGBUILDs (push/PR)
-  release.yml  build and publish request to orbitbits/packaging (tags v*)
-```
+- Arch Linux with the `base-devel` group, `pkgconf` and GTK 4 (4.12 or newer,
+  the `v4_12` feature is enabled).
+- The Rust toolchain pinned in `rust-toolchain.toml`.
+- The `argvus` workspace checked out next to this repository as `../argvus`.
+  The shared crates (`argvus-i18n-core`, `argvus-theme`,
+  `argvus-theme-selector`, `argvus-tui`, `argvus-single-instance`) are path
+  dependencies in `Cargo.toml`, and the package build refuses to run without
+  `../argvus/Cargo.toml`. `ARGVUS_LOCAL_CARGO_ROOT` changes the directory Cargo
+  runs from in the local PKGBUILD.
+- `shellcheck`, used by `make lint-shell` and `make validate`.
 
-## Prerequisites (development machine)
-
-Arch-based system with `make`, `git`, `gnupg` and the `base-devel` group.
-
-```sh
-sudo pacman -S --needed base-devel git gnupg make pacman-contrib shellcheck
-```
-
-- `pacman-contrib` provides `updpkgsums` (regenerates PKGBUILD checksums).
-- `shellcheck` validates the repository shell scripts and the shared Arch
-  packaging functions.
-- Optional: `namcap`
-  (package linting), and cspell (local spellcheck). CI installs all of them.
-
-## Local build
-
-```sh
-make build
-```
-
-What happens:
-
-1. The script creates `build/artifacts/argvus-firewall-<pkgver>.tar.gz` from the
-   working tree (excludes `.git`, `tools/`, `build/` and old artifacts).
-2. The `sha256` of that archive is computed and injected into a copy of the
-   temporary PKGBUILD copy in `packaging/arch/local/` (discarded when done) —
-   `sha256sums` never uses `SKIP`.
-3. `makepkg` runs with `BUILDDIR`/`SRCDEST` pointed at `build/artifacts` and
-   `PKGDEST` at `build/dist`, validating the checksum ("Passed").
-
-Result:
+## Layout
 
 ```text
-build/dist/argvus-firewall-<pkgver>-1-any.pkg.tar.zst   # ready-to-use package
-build/artifacts/...                               # source tar.gz + src/ + pkg/
+crates/core/     argvus-firewall-core: shared model and logic
+crates/helper/   argvus-firewall-helper: the only part that runs as root
+crates/gtk/      argvus-firewall-gtk: GTK 4 window
+crates/tui/      argvus-firewall-tui: terminal interface (ratatui)
+crates/main/     argvus-firewall: the `argvus firewall` command
+packaging/archlinux/
+  pkgbuilds/local/    PKGBUILD built from the working tree
+  pkgbuilds/remote/   PKGBUILD built from a release tag
+  common/             install hook
+  src/                package payload: systemd unit, polkit policy,
+                      desktop entry, icons, i18n catalogs
+docs/<locale>/index.md   user documentation
+tools/sh/        pkgbuild_local.sh (local package), sync-skeleton.sh
 ```
 
-Install the locally built package:
+Installed files:
 
-```sh
-make install
-```
+- `/usr/lib/argvus/commands/firewall`: the `argvus firewall` command
+  (from `crates/main`).
+- `/usr/lib/argvus-firewall/helper`: the privileged helper (from
+  `crates/helper`).
+- `/usr/lib/systemd/system/argvus-firewall.service`, the polkit policy and
+  the rest of `packaging/archlinux/src`.
 
-Clean build outputs:
+### What each crate contains
 
-```sh
-make clean
-```
+- **core**: the configuration model (`model.rs`), the TOML file
+  (`config.rs`), the generated rules (`nftables.rs`, `iptables.rs`), the import
+  of the previous version (`legacy.rs`, `legacy_rules.rs`), the client of the
+  helper (`client.rs`), the protocol (`protocol.rs`), the state shared by the
+  interfaces (`app/`), the texts (`texts.rs`), and the readers of listening
+  and blocked connections (`listening.rs`, `blocked.rs`).
+- **helper**: `System` (`lib.rs`) loads, checks and removes the rules; `state.rs`
+  records what is loaded; `programs.rs` runs `nft`, `iptables-save`,
+  `iptables-restore` and `systemctl` by absolute path; `manage.rs` answers
+  the requests and waits for the confirmation.
+- **gtk**: the window (`window.rs`), widgets and dialogs.
+- **tui**: the keys (`view.rs`) and the drawing (`draw.rs`).
+- **main**: the options (`main.rs`), the subcommands (`commands.rs`), the choice
+  of interface (`interface.rs`) and the JSON contract for the Control Center
+  (`manage.rs`).
 
-## Validation
+## Make targets
 
-```sh
-make validate   # shellcheck, PKGBUILD parsing, and whitespace checks
-make lint       # local static checks
-make spellcheck # optional local cspell check
-```
-
-`ci.yml` runs `make validate`, builds the local package as an unprivileged
-packager, runs `namcap` on the resulting package, and performs a cspell
-spellcheck (config in `cspell.json`, dictionary in `.cspell/`).
-
-## Checksums, signing and validation
-
-- There is no `SKIP`: `sha256sums` is always a real digest, computed at build
-  time (local) or via `updpkgsums` (release CI).
-- Keep `sha256sums=()` **empty** in the repository (no `SKIP` in the PKGBUILD
-  line): the real value is generated by the build.
-- Releases are not signed in this repository. `release.yml` writes `SHA256SUMS` next to the package and uploads both as a workflow artifact kept for one day, which `orbitbits/packaging` downloads.
-  Packages in the OrbitBits pacman repository are signed by
-  `orbitbits/packaging`, which holds the only signing key.
-
-## Configure the GitHub secrets
-
-`release.yml` sends the publish request with the secret
-`ORBITBITS_PACKAGING_TOKEN`. In **Settings → Secrets and variables → Actions**
-of the repository (or as an organization secret shared with the publishing
-repositories):
-
-| Secret | Value |
+| Target | What it does |
 | --- | --- |
-| `ORBITBITS_PACKAGING_TOKEN` | fine-grained token limited to `orbitbits/packaging`, with **Contents: read and write** |
+| `make build` | Validates and builds the local Arch package in `build/dist/`. Skipped when nothing changed; `FORCE=1` builds again. |
+| `make package` | Creates the package (runs `make check` first when the sources changed). |
+| `make install` | Installs the local package with `sudo pacman -U`. |
+| `make rust-build` | Debug build of the workspace. |
+| `make release` | Runs `make check`, then a release build. |
+| `make check` | `lint-shell`, `fmt-check`, `clippy` and `test`. |
+| `make test` | `cargo test --workspace --locked`. |
+| `make fmt` / `make fmt-check` | Formats the code / checks the formatting. |
+| `make clippy` | Clippy on all targets with warnings as errors. |
+| `make lint-shell` | shellcheck and `bash -n` on the shell scripts. |
+| `make validate` | Checks the skeleton, shellcheck of `pkgbuild_local.sh`, `cargo metadata`, and `makepkg --printsrcinfo` for both PKGBUILDs. |
+| `make audit`, `make deny`, `make machete` | `cargo audit`, `cargo deny check`, `cargo machete`. |
+| `make changelog` | Regenerates `CHANGELOG.md` with git-cliff. |
+| `make clean` | `cargo clean` and removes `build/`. |
 
-Only the `publish` job uses this secret. If it is missing, that job fails with
-"The ORBITBITS_PACKAGING_TOKEN secret is not set". No GPG key is needed.
+`make build` leaves the source archive in `build/artifacts/` and the package in
+`build/dist/argvus-firewall-<pkgver>-<pkgrel>-x86_64.pkg.tar.zst`.
 
-## Publish a release
+## Fake helper for interface work
 
-1. Fill in `url` in `packaging/arch/remote/PKGBUILD` with the real repository:
-   - GitHub: `url="https://github.com/argvus/argvus-firewall"` (the source uses
-     `${url}/archive/refs/tags/v${pkgver}.tar.gz`). `prepare()` normalizes the
-     GitHub top-level directory before packaging.
-   - GitLab: adjust `source=` to the format
-     `https://gitlab.com/argvus/argvus-firewall/-/archive/v${pkgver}/argvus-firewall-v${pkgver}.tar.gz`.
-   - Without `url`, the release **fails on purpose** in GitHub Actions with a
-     clear message.
-2. Check versions/metadata in `packaging/arch/local/PKGBUILD` and
-   `packaging/arch/remote/PKGBUILD`. Version `0.0.0` is a development version
-   and is refused; the first real release is `0.1.0`.
-3. Create and push the tag:
+`crates/core/src/client.rs` reads two variables:
 
-   ```sh
-   git tag v0.1.0
-   git push origin v0.1.0
-   ```
+- `ARGVUS_FIREWALL_HELPER`: a program that runs instead of
+  `/usr/bin/pkexec /usr/lib/argvus-firewall/helper`. It receives the same
+  arguments (`status` or `manage`) and runs as your user, so it gives no
+  privilege. Use it to test the window or the terminal interface without
+  touching the system.
+- `ARGVUS_FIREWALL_ROOT`: the folder read in place of `/` by the client. The
+  installed helper always works on `/`.
 
-   Published files are immutable. A rebuild with different content needs a
-   higher `pkgrel`.
+## Helper protocol
 
-4. `release.yml` runs two jobs:
-   - `package`: validates the tag and `url`, runs `make validate`, installs the
-     non-ARGVUS `makedepends`/`checkdepends`, builds with `updpkgsums` and
-     `makepkg --nodeps`, lints with `namcap`, writes `SHA256SUMS`, and uploads the package and `SHA256SUMS` as a workflow artifact kept for one day, which `orbitbits/packaging` downloads. The package job also creates a GitHub Release for the tag with generated release notes; GitHub attaches only the source archives, and no package file and no `SHA256SUMS` is attached to it.
-   - `publish`: sends a `publish-package` request to `orbitbits/packaging`
-     (package type `arch`, source repository, run ID and artifact name). That
-     repository validates the package, signs it and publishes it to
-     `https://packages.orbitbits.com/arch/$arch`. A version is listed in the
-     pacman database only when its `argvus*` dependencies are published there.
-     The last 3 versions are kept.
+`crates/core/src/protocol.rs` defines the messages. One JSON object per line.
 
-   Pull requests never publish.
+- `helper status` (polkit action `org.argvus.firewall.status`, no password
+  in an active local session) prints a `Status` object: `running` (`off`, `on`
+  or `changed`), `backend`, `starts_at_boot`, `fallback_reason`, `conflicts`
+  and `has_legacy_rules`.
+- `helper manage` (polkit action `org.argvus.firewall.manage`) reads requests
+  on standard input and writes events on standard output. Requests carry
+  `action`: `apply` (`config`, `expected`), `turn-on`, `turn-off`,
+  `set-boot` (`enabled`) and `dismiss-report`.
+- Events carry `event`: `pending` (`seconds`), `done`, `reverted`, `stale` and
+  `failed` (`message`). Answers are `{"answer":"keep"}` or
+  `{"answer":"revert"}`.
+- `apply` with the firewall on sends `pending` with 30 seconds
+  (`CONFIRM_SECONDS`). Without a `keep` answer, a closed input or a signal, the
+  previous rules are restored and the file is not written. The file is written
+  only after `keep`.
+- `helper start` and `helper stop` are run by `argvus-firewall.service`.
 
-5. The workflow can also be started manually with an existing `v*` tag as its
-   `tag` input, on branch `main`. This is useful for a controlled rebuild. To
-   retry a failed publication, re-run only the failed `publish` job.
+## Control Center JSON contract
 
-The OrbitBits pacman repository is not live yet, so until it is, the package is not available anywhere else: no GitHub Release or other location carries it.
+`argvus firewall manage` (a hidden subcommand, in `crates/main/src/manage.rs`)
+reads one JSON object from standard input, at most 4096 bytes, and prints one
+JSON object. On an error it writes a message to standard error and exits with
+failure.
 
-## Local checks before committing
+- `{"action":"snapshot"}` returns `active`, `running`, `enabled`, `backend`,
+  `profile` (`home`, `public` or `custom`), `incoming`,
+  `rules` (`enabled`, `total`) and `warnings` (translated).
+- `{"action":"start"}` and `{"action":"stop"}` turn the firewall on and off;
+  `{"action":"enable"}` and `{"action":"disable"}` change whether it starts with
+  the system. They answer `{"ok":true}`. The Control Center asks before sending
+  them, so a change is kept at once without a second question.
 
-```sh
-make validate
-make build
-```
+## Tests
 
-## Troubleshooting
+- `make test` runs the unit tests and the integration tests of each crate:
+  `crates/main/tests/cli.rs`, `crates/tui/tests/screens.rs` and
+  `crates/core/tests/catalogs.rs`.
+- `crates/core/tests/catalogs.rs` checks that every locale catalog has every key
+  of the English catalog, and that the locales are the ones ARGVUS offers.
+- `crates/helper/tests/kernel.rs` loads the rules into a real kernel. Each test
+  starts itself again under `unshare -rnm`, in a user and a network namespace,
+  where a second namespace plays the other computers. Nothing reaches the
+  firewall of the computer, and no root is needed. Where user namespaces are not
+  available, the test prints `SKIPPED` and returns.
 
-- **`sudo` inside `make install` during the build**: the `package()` of the
-  PKGBUILDs installs files directly (`install -Dm755 ...`), without depending
-  on the Makefile `install` target. If an old build shows this error again,
-  make sure `package()` does not call `make install`.
-- **`libfakeroot.so ... LD_PRELOAD`**: usually follows the `sudo` error
-  above; it goes away after the previous step.
-- **Release fails at "Retrieving sources"**: empty `url`, a missing `v*` tag,
-  or an archive URL format that does not match the host (GitHub vs GitLab) —
-  see the release section.
+## Internationalization
 
-See also [CONTRIBUTING.md](https://github.com/argvus/.github/blob/main/CONTRIBUTING.md) for the contribution workflow.
+Catalogs are in `packaging/archlinux/src/usr/share/argvus/i18n/<locale>/firewall.json`.
+There are 18 locales; `en-US` is the reference. A new key goes into `en-US` and
+into every other catalog, and `crates/core/tests/catalogs.rs` must pass.
+
+## Packaging
+
+- `packaging/archlinux/pkgbuilds/local/PKGBUILD` builds from the working tree
+  (through `tools/sh/pkgbuild_local.sh`). `pkgbuilds/remote/PKGBUILD` builds a
+  release from a tag.
+- Both run `cargo build --workspace --release --locked` and install the two
+  binaries listed above, then the files of `packaging/archlinux/src`.
+- Dependencies: `argvus`, `gtk4`, `polkit`, `nftables`, `iptables`, `systemd`,
+  `glib2`, `glibc`, `gcc-libs` and `hicolor-icon-theme`. Build dependencies:
+  `cargo` and `pkgconf`.
+- `common/argvus-firewall.install` copies `config.conf` and `rules.fw` to
+  `/var/lib/argvus-firewall/old` before an upgrade, when `firewall.toml` does not
+  exist; reloads the service after the upgrade; and disables the service before
+  removal. The configuration in `/etc/argvus/firewall` is kept.
+- Release builds run from `.github/workflows/release.yml`, which starts from a
+  `v*` tag. Read that file for the publishing steps.
