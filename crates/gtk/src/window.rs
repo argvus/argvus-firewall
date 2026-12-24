@@ -18,6 +18,9 @@ const DIALOG: &str = "dialog";
 /// How often finished work is taken in and the countdown drawn.
 const TICK: Duration = Duration::from_millis(100);
 const SIDEBAR_WIDTH: i32 = 240;
+/// The firewall needs more room than the other ARGVUS windows for its rule
+/// table, so it does not use the shared size of the theme picker.
+const WINDOW_SIZE: (i32, i32) = (1399, 920);
 
 pub struct Ui {
   pub app: RefCell<App>,
@@ -54,7 +57,7 @@ impl Ui {
       .build();
     let toplevel: &gtk::Window = window.upcast_ref();
     picker::style_toplevel(toplevel, &texts.locale());
-    let (width, height) = picker::APPLICATION_WINDOW_SIZE;
+    let (width, height) = WINDOW_SIZE;
     toplevel.set_default_size(width, height);
     widgets::install_css(toplevel);
     let panel = picker::panel(toplevel, &texts.tr("app.title"));

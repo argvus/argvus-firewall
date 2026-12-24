@@ -34,7 +34,7 @@ impl Interface {
   }
 }
 
-/// The stored preference; the terminal when there is none, which is what the
+/// The stored preference; the window when there is none, which is what the
 /// Control Center shows too.
 pub fn interface() -> Interface {
   let output = Command::new(ARGVUS)
@@ -43,8 +43,8 @@ pub fn interface() -> Interface {
     .stderr(Stdio::null())
     .output();
   match output {
-    Ok(output) if output.stdout.trim_ascii() == b"gui" => Interface::Gui,
-    _ => Interface::Tui,
+    Ok(output) if output.stdout.trim_ascii() == b"tui" => Interface::Tui,
+    _ => Interface::Gui,
   }
 }
 
