@@ -1,0 +1,45 @@
+#!/usr/bin/env sh
+
+_state=/var/lib/argvus-firewall
+_configuration=/etc/argvus/firewall
+
+post_install() {
+  printf '%s\n' \
+    ':: ARGVUS Firewall is installed and off.' \
+    '   Open "argvus firewall" to review the rules and turn it on.'
+}
+
+pre_upgrade() {
+  # pacman removes the files of a version before 0.1. Their rules are imported
+  # when the new version starts, so a copy is kept first.
+  if [ ! -e "$_configuration/firewall.toml" ]; then
+    for _file in config.conf rules.fw; do
+      if [ -f "$_configuration/$_file" ]; then
+        install -Dm600 "$_configuration/$_file" "$_state/old/$_file"
+      fi
+    done
+  fi
+}
+
+post_upgrade() {
+  systemctl daemon-reload 2>/dev/null || true
+  # A reload replaces the rules in one step. The rules already loaded stay when
+  # it fails.
+  if systemctl is-active --quiet argvus-firewall.service 2>/dev/null; then
+    if systemctl reload argvus-firewall.service; then
+      printf '%s\n' ':: ARGVUS Firewall loaded its rules. Review them with "argvus firewall".'
+    else
+      printf '%s\n' ':: ARGVUS Firewall could not load its rules; the previous ones are still in use.' >&2
+    fi
+  fi
+}
+
+pre_remove() {
+  # Before the program that removes the rules is gone.
+  systemctl disable --now argvus-firewall.service 2>/dev/null || true
+}
+
+post_remove() {
+  systemctl daemon-reload 2>/dev/null || true
+  printf '%s\n' ":: The configuration in $_configuration was kept."
+}

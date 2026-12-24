@@ -1,0 +1,98 @@
+# Maintainer: William C. Canin
+pkgname=argvus-firewall
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="ARGVUS Firewall: rules, protections and blocked connections, on nftables or iptables"
+arch=('x86_64')
+url="https://github.com/argvus/argvus-firewall"
+license=('GPL-3.0-only')
+depends=(
+  'argvus'
+  'gcc-libs'
+  'glib2'
+  'glibc'
+  'gtk4'
+  'hicolor-icon-theme'
+  'iptables'
+  'nftables'
+  'polkit'
+  'systemd'
+)
+makedepends=('cargo' 'pkgconf')
+install=argvus-firewall.install
+# Not packaged since 0.1: listed so that pacman keeps the edited files.
+backup=(
+  'etc/argvus/firewall/config.conf'
+  'etc/argvus/firewall/rules.fw'
+)
+# Cargo already applies LTO.
+options=('!debug' '!lto')
+source=("${pkgname}-${pkgver}.tar.gz")
+sha256sums=()
+
+_source_dir() {
+  find "${srcdir}" -mindepth 1 -maxdepth 1 -type d -print -quit
+}
+
+_cargo_target_dir() {
+  printf '%s\n' "${CARGO_TARGET_DIR:-"${srcdir}/target"}"
+}
+
+# The workspace reads shared crates from the `argvus` checkout beside it
+# (`../argvus/crates`), so Cargo always runs from the local checkout.
+_cargo_root() {
+  printf '%s\n' "${ARGVUS_LOCAL_CARGO_ROOT:-$(_source_dir)}"
+}
+
+# The shared crates sit outside srcdir; remapping the folder that holds both
+# checkouts keeps the developer's paths out of the binary.
+_remap_sources() {
+  local parent
+  parent="$(cd "$(_cargo_root)/.." && pwd)" || return 1
+  export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=${parent}=."
+}
+
+build() {
+  cd "$(_cargo_root)" || return 1
+  [[ -f ../argvus/Cargo.toml ]] || {
+    printf '%s\n' 'the argvus workspace sources are required beside argvus-firewall' >&2
+    return 1
+  }
+  local cargo_target_dir
+  cargo_target_dir="$(_cargo_target_dir)"
+  export CARGO_TARGET_DIR="$cargo_target_dir"
+  _remap_sources || return 1
+  cargo build --workspace --release --locked
+}
+
+check() {
+  cd "$(_cargo_root)" || return 1
+  local cargo_target_dir
+  cargo_target_dir="$(_cargo_target_dir)"
+  export CARGO_TARGET_DIR="$cargo_target_dir"
+  _remap_sources || return 1
+  cargo test --workspace --release --locked
+  "${cargo_target_dir}/release/${pkgname}" --help >/dev/null
+}
+
+package() {
+  cd "$(_source_dir)" || return 1
+  local cargo_target_dir
+  cargo_target_dir="$(_cargo_target_dir)"
+
+  # Started by the ARGVUS dispatcher as `argvus firewall`.
+  install -Dm755 "${cargo_target_dir}/release/argvus-firewall" \
+    "${pkgdir}/usr/lib/argvus/commands/firewall"
+  # The part that runs as root; the polkit policy names this path.
+  install -Dm755 "${cargo_target_dir}/release/argvus-firewall-helper" \
+    "${pkgdir}/usr/lib/argvus-firewall/helper"
+
+  # Desktop entry, icons, i18n catalogs, systemd unit and polkit policy.
+  (
+    cd packaging/archlinux/src || exit 1
+    find usr -type f ! -name .gitkeep -exec install -Dm644 '{}' "${pkgdir}/{}" ';'
+  )
+  install -Dm644 README.md "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+
+  install -Dm644 "LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

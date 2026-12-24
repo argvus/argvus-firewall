@@ -1,0 +1,79 @@
+# Maintainer: William C. Canin
+pkgname=argvus-firewall
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="ARGVUS Firewall: rules, protections and blocked connections, on nftables or iptables"
+arch=('x86_64')
+url="https://github.com/argvus/argvus-firewall"
+license=('GPL-3.0-only')
+depends=(
+  'argvus'
+  'gcc-libs'
+  'glib2'
+  'glibc'
+  'gtk4'
+  'hicolor-icon-theme'
+  'iptables'
+  'nftables'
+  'polkit'
+  'systemd'
+)
+makedepends=('cargo' 'pkgconf')
+install=argvus-firewall.install
+# Not packaged since 0.1: listed so that pacman keeps the edited files.
+backup=(
+  'etc/argvus/firewall/config.conf'
+  'etc/argvus/firewall/rules.fw'
+)
+# Cargo already applies LTO.
+options=('!debug' '!lto')
+# The shared crates come from a fixed argvus commit, so a rebuild of the same
+# release reads the same sources. Update it together with Cargo.lock.
+_argvus_commit=2adf698ca8ee1f3037c9a1cfbf8e3e3054ba989e
+source=(
+  "${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz"
+  "argvus-${_argvus_commit}.tar.gz::https://github.com/argvus/argvus/archive/${_argvus_commit}.tar.gz"
+)
+sha256sums=()
+
+_source_dir() {
+  printf '%s\n' "${srcdir}/${pkgname}-${pkgver}"
+}
+
+prepare() {
+  # The workspace reads shared crates from `../argvus/crates`.
+  ln -sfn "argvus-${_argvus_commit}" "${srcdir}/argvus"
+}
+
+build() {
+  cd "$(_source_dir)"
+  export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=${srcdir}=."
+  cargo build --workspace --release --locked
+}
+
+check() {
+  cd "$(_source_dir)"
+  export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=${srcdir}=."
+  cargo test --workspace --release --locked
+  "target/release/${pkgname}" --help >/dev/null
+}
+
+package() {
+  cd "$(_source_dir)"
+
+  # Started by the ARGVUS dispatcher as `argvus firewall`.
+  install -Dm755 "target/release/argvus-firewall" \
+    "${pkgdir}/usr/lib/argvus/commands/firewall"
+  # The part that runs as root; the polkit policy names this path.
+  install -Dm755 "target/release/argvus-firewall-helper" \
+    "${pkgdir}/usr/lib/argvus-firewall/helper"
+
+  # Desktop entry, icons, i18n catalogs, systemd unit and polkit policy.
+  (
+    cd packaging/archlinux/src || exit 1
+    find usr -type f ! -name .gitkeep -exec install -Dm644 '{}' "${pkgdir}/{}" ';'
+  )
+  install -Dm644 README.md "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+
+  install -Dm644 "LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}
