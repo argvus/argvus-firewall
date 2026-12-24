@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>ARGVUS</vendor>
+  <vendor_url>https://github.com/argvus/argvus-firewall</vendor_url>
+  <icon_name>org.argvus.Firewall</icon_name>
+
+  <!-- Read only: the state of the rules, without a password for the person at
+       the computer. -->
+  <action id="org.argvus.firewall.status">
+    <description>Read the state of the firewall</description>
+    <description xml:lang="pt_BR">Ler o estado do firewall</description>
+    <message>Authentication is required to read the state of the firewall</message>
+    <message xml:lang="pt_BR">É necessário se autenticar para ler o estado do firewall</message>
+    <defaults>
+      <allow_any>auth_admin_keep</allow_any>
+      <allow_inactive>auth_admin_keep</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/argvus-firewall/helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">status</annotate>
+  </action>
+
+  <action id="org.argvus.firewall.manage">
+    <description>Change the firewall</description>
+    <description xml:lang="pt_BR">Alterar o firewall</description>
+    <message>Authentication is required to change the firewall</message>
+    <message xml:lang="pt_BR">É necessário se autenticar para alterar o firewall</message>
+    <defaults>
+      <allow_any>auth_admin_keep</allow_any>
+      <allow_inactive>auth_admin_keep</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/argvus-firewall/helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">manage</annotate>
+  </action>
+</policyconfig>

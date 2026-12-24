@@ -1,0 +1,48 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/core",
+  "crates/helper",
+  "crates/gtk",
+  "crates/tui",
+  "crates/main",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+rust-version = "1.100.1"
+authors = ["ARGVUS"]
+repository = "https://github.com/argvus/argvus-firewall"
+
+[workspace.dependencies]
+argvus-firewall-core = { version = "0.1.0", path = "crates/core" }
+argvus-firewall-gtk = { version = "0.1.0", path = "crates/gtk" }
+argvus-firewall-tui = { version = "0.1.0", path = "crates/tui" }
+# Shared ARGVUS crates, read from the `argvus` workspace next to this repository.
+# They are the only entries that point outside this repository: when the crates
+# are published, each line changes to a `version = "…"` requirement.
+argvus-i18n = { package = "argvus-i18n-core", path = "../argvus/crates/argvus-i18n-core" }
+argvus-theme = { path = "../argvus/crates/argvus-theme" }
+argvus-theme-selector = { path = "../argvus/crates/argvus-theme-selector" }
+argvus-tui = { path = "../argvus/crates/argvus-tui" }
+argvus-single-instance = { path = "../argvus/crates/argvus-single-instance" }
+# Versions follow the `argvus` workspace, so the ecosystem builds one copy of each.
+clap = { version = "4.5", features = ["derive"] }
+crossterm = "0.29"
+env_logger = "0.11.8"
+gtk = { package = "gtk4", version = "0.11.4", features = ["v4_12"] }
+log = "0.4.28"
+ratatui = "0.30.2"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1"
+signal-hook = "0.3.18"
+tempfile = "3"
+thiserror = "2"
+toml = "0.8"
+
+[profile.release]
+lto = true
+strip = true
+codegen-units = 1

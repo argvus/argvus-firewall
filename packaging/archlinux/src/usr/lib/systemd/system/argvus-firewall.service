@@ -1,0 +1,22 @@
+[Unit]
+Description=ARGVUS Firewall
+Documentation=https://github.com/argvus/argvus-firewall
+DefaultDependencies=no
+# The rules are in use before any network interface is up.
+Before=network-pre.target shutdown.target
+Wants=network-pre.target
+Conflicts=shutdown.target
+# These may restore rules saved by a version before 0.1, which are replaced.
+After=local-fs.target nftables.service iptables.service ip6tables.service
+RequiresMountsFor=/etc /var
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/argvus-firewall/helper start
+# Replaces the rules in one step; a restart would leave a moment without them.
+ExecReload=/usr/lib/argvus-firewall/helper start
+ExecStop=/usr/lib/argvus-firewall/helper stop
+
+[Install]
+WantedBy=multi-user.target

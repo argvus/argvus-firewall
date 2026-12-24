@@ -1,0 +1,19 @@
+[package]
+name = "argvus-firewall-gtk"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+description = "GTK 4 window of ARGVUS Firewall"
+repository.workspace = true
+
+[lib]
+name = "argvus_firewall_gtk"
+path = "src/lib.rs"
+
+[dependencies]
+argvus-firewall-core.workspace = true
+argvus-theme.workspace = true
+argvus-theme-selector.workspace = true
+gtk.workspace = true
