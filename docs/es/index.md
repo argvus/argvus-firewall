@@ -7,7 +7,7 @@ ARGVUS Firewall decide qué conexiones de otros equipos llegan a este. La ventan
 
 ## Abrirlo
 
-Abra **ARGVUS Firewall** desde el menú de aplicaciones, ejecute `argvus firewall` o use en el Centro de Control Administración del sistema > Cortafuegos > Abrir ARGVUS Firewall. Sin opciones, se abre la interfaz elegida en Centro de Control > Apariencia > Estilo de aplicaciones > Interfaces de aplicaciones > ARGVUS Firewall; por defecto es el terminal. Use `--gui` o `--tui` para forzar una. Sin pantalla, siempre se abre la interfaz de terminal.
+Abra **ARGVUS Firewall** desde el menú de aplicaciones, ejecute `argvus firewall` o use en el Centro de Control Administración del sistema > Cortafuegos > Abrir ARGVUS Firewall. Sin opciones, se abre la interfaz elegida en Centro de Control > Apariencia > Estilo de aplicaciones > Interfaces de aplicaciones > ARGVUS Firewall; por defecto es la ventana. Use `--gui` o `--tui` para forzar una. Sin pantalla, siempre se abre la interfaz de terminal.
 
 ## Páginas
 

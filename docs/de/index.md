@@ -7,7 +7,7 @@ ARGVUS Firewall bestimmt, welche Verbindungen von anderen Computern dieses Gerä
 
 ## Öffnen
 
-Öffnen Sie **ARGVUS Firewall** über das Anwendungsmenü, führen Sie `argvus firewall` aus oder nutzen Sie im Kontrollzentrum Systemverwaltung > Firewall > ARGVUS Firewall öffnen. Ohne Option öffnet sich die Oberfläche, die unter Kontrollzentrum > Darstellung > Anwendungsstil > Anwendungsoberflächen > ARGVUS Firewall gewählt ist; Standard ist das Terminal. Mit `--gui` oder `--tui` erzwingen Sie eine Oberfläche. Ohne Anzeige öffnet sich immer die Terminal-Oberfläche.
+Öffnen Sie **ARGVUS Firewall** über das Anwendungsmenü, führen Sie `argvus firewall` aus oder nutzen Sie im Kontrollzentrum Systemverwaltung > Firewall > ARGVUS Firewall öffnen. Ohne Option öffnet sich die Oberfläche, die unter Kontrollzentrum > Darstellung > Anwendungsstil > Anwendungsoberflächen > ARGVUS Firewall gewählt ist; Standard ist das Fenster. Mit `--gui` oder `--tui` erzwingen Sie eine Oberfläche. Ohne Anzeige öffnet sich immer die Terminal-Oberfläche.
 
 ## Seiten
 

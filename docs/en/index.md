@@ -7,7 +7,7 @@ ARGVUS Firewall decides which connections from other computers reach this one. T
 
 ## Opening it
 
-Open **ARGVUS Firewall** from the application menu, run `argvus firewall`, or use Control Center > System Administration > Firewall > Open ARGVUS Firewall. Without a flag, the interface chosen in Control Center > Appearance > Application Style > Application Interfaces > ARGVUS Firewall opens; the default is the terminal. Use `--gui` or `--tui` to force one. Without a display, the terminal interface always opens.
+Open **ARGVUS Firewall** from the application menu, run `argvus firewall`, or use Control Center > System Administration > Firewall > Open ARGVUS Firewall. Without a flag, the interface chosen in Control Center > Appearance > Application Style > Application Interfaces > ARGVUS Firewall opens; the default is the window. Use `--gui` or `--tui` to force one. Without a display, the terminal interface always opens.
 
 ## Pages
 

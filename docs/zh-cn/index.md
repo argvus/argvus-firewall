@@ -7,7 +7,7 @@ ARGVUS Firewall 决定其他计算机的哪些连接可以到达这台计算机�
 
 ## 打开方式
 
-从应用程序菜单打开 **ARGVUS Firewall**，运行 `argvus firewall`，或在控制中心中选择 系统管理 > 防火墙 > 打开 ARGVUS Firewall。不带参数时，会打开在 控制中心 > 外观 > 应用程序风格 > 应用程序界面 > ARGVUS Firewall 中选定的界面，默认为终端。使用 `--gui` 或 `--tui` 可强制打开其中一种。没有显示器时，始终打开终端界面。
+从应用程序菜单打开 **ARGVUS Firewall**，运行 `argvus firewall`，或在控制中心中选择 系统管理 > 防火墙 > 打开 ARGVUS Firewall。不带参数时，会打开在 控制中心 > 外观 > 应用程序风格 > 应用程序界面 > ARGVUS Firewall 中选定的界面，默认为窗口。使用 `--gui` 或 `--tui` 可强制打开其中一种。没有显示器时，始终打开终端界面。
 
 ## 页面
 

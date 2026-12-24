@@ -7,7 +7,7 @@ ARGVUS Firewall menentukan koneksi dari komputer lain yang boleh mencapai komput
 
 ## Membukanya
 
-Buka **ARGVUS Firewall** dari menu aplikasi, jalankan `argvus firewall`, atau gunakan di Control Center Administrasi Sistem > Firewall > Buka ARGVUS Firewall. Tanpa opsi, antarmuka yang dipilih di Control Center > Tampilan > Gaya Aplikasi > Antarmuka Aplikasi > ARGVUS Firewall akan terbuka; defaultnya adalah terminal. Gunakan `--gui` atau `--tui` untuk memaksa salah satunya. Tanpa layar, antarmuka terminal selalu terbuka.
+Buka **ARGVUS Firewall** dari menu aplikasi, jalankan `argvus firewall`, atau gunakan di Control Center Administrasi Sistem > Firewall > Buka ARGVUS Firewall. Tanpa opsi, antarmuka yang dipilih di Control Center > Tampilan > Gaya Aplikasi > Antarmuka Aplikasi > ARGVUS Firewall akan terbuka; defaultnya adalah jendela. Gunakan `--gui` atau `--tui` untuk memaksa salah satunya. Tanpa layar, antarmuka terminal selalu terbuka.
 
 ## Halaman
 

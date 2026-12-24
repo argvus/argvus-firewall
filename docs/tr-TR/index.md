@@ -7,7 +7,7 @@ ARGVUS Firewall, diğer bilgisayarlardan gelen hangi bağlantıların bu bilgisa
 
 ## Açma
 
-**ARGVUS Firewall**'u uygulama menüsünden açın, `argvus firewall` komutunu çalıştırın ya da Kontrol Merkezi'nde Sistem Yönetimi > Güvenlik Duvarı > ARGVUS Firewall'u Aç seçeneğini kullanın. Seçenek vermeden çalıştırıldığında Kontrol Merkezi > Görünüm > Uygulama Stili > Uygulama Arayüzleri > ARGVUS Firewall bölümünde seçilen arayüz açılır; varsayılan terminaldir. `--gui` veya `--tui` ile birini zorlayabilirsiniz. Ekran yoksa her zaman terminal arayüzü açılır.
+**ARGVUS Firewall**'u uygulama menüsünden açın, `argvus firewall` komutunu çalıştırın ya da Kontrol Merkezi'nde Sistem Yönetimi > Güvenlik Duvarı > ARGVUS Firewall'u Aç seçeneğini kullanın. Seçenek vermeden çalıştırıldığında Kontrol Merkezi > Görünüm > Uygulama Stili > Uygulama Arayüzleri > ARGVUS Firewall bölümünde seçilen arayüz açılır; varsayılan penceredir. `--gui` veya `--tui` ile birini zorlayabilirsiniz. Ekran yoksa her zaman terminal arayüzü açılır.
 
 ## Sayfalar
 

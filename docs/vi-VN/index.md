@@ -7,7 +7,7 @@ ARGVUS Firewall quyết định kết nối nào từ máy tính khác được 
 
 ## Cách mở
 
-Mở **ARGVUS Firewall** từ menu ứng dụng, chạy `argvus firewall`, hoặc dùng trong Trung tâm Điều khiển: Quản trị hệ thống > Tường lửa > Mở ARGVUS Firewall. Không có tham số thì giao diện đã chọn trong Trung tâm Điều khiển > Giao diện > Kiểu ứng dụng > Giao diện ứng dụng > ARGVUS Firewall sẽ mở; mặc định là terminal. Dùng `--gui` hoặc `--tui` để buộc mở một giao diện cụ thể. Khi không có màn hình, luôn mở giao diện terminal.
+Mở **ARGVUS Firewall** từ menu ứng dụng, chạy `argvus firewall`, hoặc dùng trong Trung tâm Điều khiển: Quản trị hệ thống > Tường lửa > Mở ARGVUS Firewall. Không có tham số thì giao diện đã chọn trong Trung tâm Điều khiển > Giao diện > Kiểu ứng dụng > Giao diện ứng dụng > ARGVUS Firewall sẽ mở; mặc định là cửa sổ. Dùng `--gui` hoặc `--tui` để buộc mở một giao diện cụ thể. Khi không có màn hình, luôn mở giao diện terminal.
 
 ## Các trang
 
