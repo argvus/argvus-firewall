@@ -14,7 +14,7 @@ Ouvrez **ARGVUS Firewall** depuis le menu des applications, exécutez `argvus fi
 - **Vue d'ensemble** : l'interrupteur **Pare-feu**, **Démarrer avec le système**, le **Profil de protection** et **Autres connexions entrantes** (Bloquer ou Autoriser), qui s'applique lorsqu'aucune règle ne correspond.
 - **Règles** : vos règles, lues de haut en bas. La première règle qui correspond décide.
 - **En écoute** : programmes qui attendent des connexions et qui peut les joindre.
-- **Blocages** : connexions refusées au cours des 24 dernières heures. Il faut activer **Journaliser les connexions bloquées** dans la page Avancé, et la page lit le journal système ; votre utilisateur doit donc appartenir au groupe `wheel` ou `systemd-journal`.
+- **Blocages** : connexions refusées au cours des 24 dernières heures. Il faut activer **Journaliser les connexions bloquées** dans la page Avancé, et la page lit le journal système ; votre utilisateur doit donc avoir le droit de lire le journal système (par défaut, les groupes `wheel`, `adm` ou `systemd-journal`).
 - **Avancé** : **Backend**, les options de protection, **Partager la connexion Internet**, **Interface préférée** et l'export et l'import de la configuration.
 
 Les profils **Maison**, **Réseau public** et **Personnalisé** remplissent seulement les options de la page Avancé ; ils ne sont pas enregistrés.
@@ -81,5 +81,5 @@ La version précédente (0.0.0) utilisait `config.conf` et `rules.fw`. Au premie
 - **État « Modifié ».** Un autre programme a changé les règles. Désactivez puis réactivez le pare-feu pour les rétablir.
 - **Conflit.** Un autre pare-feu est actif. Désactivez ufw ou firewalld pour qu'il n'en reste qu'un.
 - **Docker.** Les ports publiés par Docker ne passent pas par ces règles. L'avertissement apparaît tant que l'interface `docker0` existe. Restreignez ces ports dans la configuration de Docker.
-- **Page Blocages vide ou erreur d'accès.** Activez **Journaliser les connexions bloquées**, ajoutez votre utilisateur à `wheel` ou `systemd-journal`, puis reconnectez-vous.
+- **Page Blocages vide ou erreur d'accès.** Activez **Journaliser les connexions bloquées**, donnez à votre utilisateur le droit de lire le journal système (par défaut, les groupes `wheel`, `adm` ou `systemd-journal`), puis reconnectez-vous.
 - **Tout est bloqué.** La configuration enregistrée n'a pas pu être lue, donc les règles par défaut sont utilisées. L'avertissement indique la cause ; corrigez ou enregistrez à nouveau le fichier.

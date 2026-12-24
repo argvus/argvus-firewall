@@ -14,7 +14,7 @@ Abra o **ARGVUS Firewall** pelo menu de aplicativos, execute `argvus firewall` o
 - **Visão geral**: a chave **Firewall**, **Iniciar com o sistema**, o **Perfil de proteção** e **Outras conexões de entrada** (Bloquear ou Permitir), que vale quando nenhuma regra corresponde.
 - **Regras**: suas regras, lidas de cima para baixo. A primeira regra que corresponde decide.
 - **Em escuta**: programas que esperam conexões e quem pode alcançá-los.
-- **Bloqueios**: conexões recusadas nas últimas 24 horas. Exige **Registrar conexões bloqueadas** na página Avançado e lê o diário do sistema, então seu usuário precisa estar no grupo `wheel` ou `systemd-journal`.
+- **Bloqueios**: conexões recusadas nas últimas 24 horas. Exige **Registrar conexões bloqueadas** na página Avançado e lê o diário do sistema, então seu usuário precisa ter permissão para ler o diário do sistema (por padrão, os grupos `wheel`, `adm` ou `systemd-journal`).
 - **Avançado**: **Backend**, as opções de proteção, **Compartilhar a conexão com a Internet**, **Interface preferida** e a exportação e importação da configuração.
 
 Os perfis **Casa**, **Rede pública** e **Personalizado** apenas preenchem as opções da página Avançado; eles não são salvos.
@@ -81,5 +81,5 @@ A versão anterior (0.0.0) usava `config.conf` e `rules.fw`. Na primeira inicial
 - **Estado "Alterado".** Outro programa alterou as regras. Desligue e ligue o firewall para restaurá-las.
 - **Conflito.** Outro firewall está ativo. Desative o ufw ou o firewalld para que reste apenas um.
 - **Docker.** Portas publicadas pelo Docker não passam por estas regras. O aviso aparece enquanto a interface `docker0` existir. Restrinja essas portas nas configurações do próprio Docker.
-- **Página Bloqueios vazia ou erro de acesso.** Ative **Registrar conexões bloqueadas**, inclua seu usuário em `wheel` ou `systemd-journal` e entre de novo.
+- **Página Bloqueios vazia ou erro de acesso.** Ative **Registrar conexões bloqueadas**, dê ao seu usuário permissão para ler o diário do sistema (por padrão, os grupos `wheel`, `adm` ou `systemd-journal`) e entre de novo.
 - **Tudo bloqueado.** A configuração salva não pôde ser lida, então valem as regras padrão. O aviso informa o motivo; corrija ou salve o arquivo novamente.

@@ -14,7 +14,7 @@ Abra o **ARGVUS Firewall** a partir do menu de aplicações, execute `argvus fir
 - **Visão geral**: o interruptor **Firewall**, **Iniciar com o sistema**, o **Perfil de proteção** e **Outras ligações de entrada** (Bloquear ou Permitir), que se aplica quando nenhuma regra corresponde.
 - **Regras**: as suas regras, lidas de cima para baixo. A primeira regra que corresponde decide.
 - **À escuta**: programas que esperam ligações e quem os pode alcançar.
-- **Bloqueios**: ligações recusadas nas últimas 24 horas. Exige **Registar ligações bloqueadas** na página Avançado e lê o diário do sistema, pelo que o seu utilizador tem de estar no grupo `wheel` ou `systemd-journal`.
+- **Bloqueios**: ligações recusadas nas últimas 24 horas. Exige **Registar ligações bloqueadas** na página Avançado e lê o diário do sistema, pelo que o seu utilizador tem de ter permissão para ler o diário do sistema (por predefinição, os grupos `wheel`, `adm` ou `systemd-journal`).
 - **Avançado**: **Backend**, as opções de proteção, **Partilhar a ligação à Internet**, **Interface preferida** e a exportação e importação da configuração.
 
 Os perfis **Casa**, **Rede pública** e **Personalizado** apenas preenchem as opções da página Avançado; não são guardados.
@@ -81,5 +81,5 @@ A versão anterior (0.0.0) usava `config.conf` e `rules.fw`. No primeiro arranqu
 - **Estado "Alterada".** Outro programa alterou as regras. Desligue e volte a ligar a firewall para as restaurar.
 - **Conflito.** Outra firewall está ativa. Desative o ufw ou o firewalld para que fique apenas uma.
 - **Docker.** As portas publicadas pelo Docker não passam por estas regras. O aviso aparece enquanto existir a interface `docker0`. Restrinja essas portas nas definições do próprio Docker.
-- **Página Bloqueios vazia ou erro de acesso.** Ative **Registar ligações bloqueadas**, inclua o seu utilizador em `wheel` ou `systemd-journal` e inicie sessão de novo.
+- **Página Bloqueios vazia ou erro de acesso.** Ative **Registar ligações bloqueadas**, dê ao seu utilizador permissão para ler o diário do sistema (por predefinição, os grupos `wheel`, `adm` ou `systemd-journal`) e inicie sessão de novo.
 - **Tudo bloqueado.** A configuração guardada não pôde ser lida, pelo que se usam as regras predefinidas. O aviso indica o motivo; corrija ou guarde o ficheiro novamente.

@@ -14,7 +14,7 @@ ARGVUS Firewall bestimmt, welche Verbindungen von anderen Computern dieses Gerä
 - **Übersicht**: der Schalter **Firewall**, **Mit dem System starten**, das **Schutzprofil** und **Andere eingehende Verbindungen** (Blockieren oder Erlauben), das gilt, wenn keine Regel passt.
 - **Regeln**: Ihre Regeln, von oben nach unten gelesen. Die erste passende Regel entscheidet.
 - **Lauschend**: Programme, die auf Verbindungen warten, und wer sie erreichen kann.
-- **Blockiert**: Verbindungen, die in den letzten 24 Stunden abgelehnt wurden. Dafür muss **Blockierte Verbindungen protokollieren** auf der Seite Erweitert aktiv sein. Die Seite liest das Systemjournal, daher muss Ihr Benutzer in der Gruppe `wheel` oder `systemd-journal` sein.
+- **Blockiert**: Verbindungen, die in den letzten 24 Stunden abgelehnt wurden. Dafür muss **Blockierte Verbindungen protokollieren** auf der Seite Erweitert aktiv sein. Die Seite liest das Systemjournal, daher muss Ihr Benutzer das Systemjournal lesen dürfen (standardmäßig die Gruppen `wheel`, `adm` oder `systemd-journal`).
 - **Erweitert**: **Backend**, die Schutzoptionen, **Internetverbindung teilen**, **Bevorzugte Oberfläche** sowie Export und Import der Konfiguration.
 
 Die Profile **Zuhause**, **Öffentliches Netzwerk** und **Angepasst** füllen nur die Optionen der Seite Erweitert; sie werden nicht gespeichert.
@@ -81,5 +81,5 @@ Die vorherige Version (0.0.0) nutzte `config.conf` und `rules.fw`. Beim ersten S
 - **Zustand „Geändert“.** Ein anderes Programm hat die Regeln geändert. Schalten Sie die Firewall aus und wieder ein, um sie herzustellen.
 - **Konflikt.** Eine andere Firewall ist aktiv. Deaktivieren Sie ufw oder firewalld, sodass nur eine übrig bleibt.
 - **Docker.** Von Docker veröffentlichte Ports laufen nicht über diese Regeln. Die Warnung erscheint, solange die Schnittstelle `docker0` existiert. Beschränken Sie diese Ports in den eigenen Einstellungen von Docker.
-- **Leere Seite Blockiert oder Zugriffsfehler.** Aktivieren Sie **Blockierte Verbindungen protokollieren**, nehmen Sie Ihren Benutzer in `wheel` oder `systemd-journal` auf und melden Sie sich erneut an.
+- **Leere Seite Blockiert oder Zugriffsfehler.** Aktivieren Sie **Blockierte Verbindungen protokollieren**, erlauben Sie Ihrem Benutzer, das Systemjournal zu lesen (standardmäßig die Gruppen `wheel`, `adm` oder `systemd-journal`), und melden Sie sich erneut an.
 - **Alles ist blockiert.** Die gespeicherte Konfiguration konnte nicht gelesen werden, daher gelten die Standardregeln. Die Warnung nennt den Grund; korrigieren oder speichern Sie die Datei erneut.

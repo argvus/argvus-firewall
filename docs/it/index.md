@@ -14,7 +14,7 @@ Apri **ARGVUS Firewall** dal menu delle applicazioni, esegui `argvus firewall` o
 - **Panoramica**: l'interruttore **Firewall**, **Avvia con il sistema**, il **Profilo di protezione** e **Altre connessioni in ingresso** (Blocca o Consenti), che vale quando nessuna regola corrisponde.
 - **Regole**: le tue regole, lette dall'alto in basso. Decide la prima regola che corrisponde.
 - **In ascolto**: programmi che attendono connessioni e chi può raggiungerli.
-- **Blocchi**: connessioni rifiutate nelle ultime 24 ore. Richiede **Registra le connessioni bloccate** nella pagina Avanzate e legge il journal di sistema, quindi il tuo utente deve appartenere al gruppo `wheel` o `systemd-journal`.
+- **Blocchi**: connessioni rifiutate nelle ultime 24 ore. Richiede **Registra le connessioni bloccate** nella pagina Avanzate e legge il journal di sistema, quindi il tuo utente deve avere il permesso di leggere il journal di sistema (per impostazione predefinita, i gruppi `wheel`, `adm` o `systemd-journal`).
 - **Avanzate**: **Backend**, le opzioni di protezione, **Condividi la connessione a Internet**, **Interfaccia preferita** e l'esportazione e importazione della configurazione.
 
 I profili **Casa**, **Rete pubblica** e **Personalizzato** riempiono solo le opzioni della pagina Avanzate; non vengono salvati.
@@ -81,5 +81,5 @@ La versione precedente (0.0.0) usava `config.conf` e `rules.fw`. Al primo avvio 
 - **Stato "Modificato".** Un altro programma ha cambiato le regole. Spegni e riaccendi il firewall per ripristinarle.
 - **Conflitto.** Un altro firewall è attivo. Disattiva ufw o firewalld in modo che ne resti uno solo.
 - **Docker.** Le porte pubblicate da Docker non passano da queste regole. L'avviso compare finché esiste l'interfaccia `docker0`. Limita quelle porte nelle impostazioni di Docker.
-- **Pagina Blocchi vuota o errore di accesso.** Attiva **Registra le connessioni bloccate**, aggiungi il tuo utente a `wheel` o `systemd-journal` e accedi di nuovo.
+- **Pagina Blocchi vuota o errore di accesso.** Attiva **Registra le connessioni bloccate**, concedi al tuo utente il permesso di leggere il journal di sistema (per impostazione predefinita, i gruppi `wheel`, `adm` o `systemd-journal`) e accedi di nuovo.
 - **Tutto bloccato.** La configurazione salvata non è stata letta, quindi si usano le regole predefinite. L'avviso indica il motivo; correggi o salva di nuovo il file.

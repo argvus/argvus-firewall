@@ -14,7 +14,7 @@ Buka **ARGVUS Firewall** dari menu aplikasi, jalankan `argvus firewall`, atau gu
 - **Ringkasan**: sakelar **Firewall**, **Mulai bersama sistem**, **Profil perlindungan**, dan **Koneksi masuk lainnya** (Blokir atau Izinkan), yang berlaku saat tidak ada aturan yang cocok.
 - **Aturan**: aturan Anda, dibaca dari atas ke bawah. Aturan pertama yang cocok yang menentukan.
 - **Mendengarkan**: program yang menunggu koneksi dan siapa yang dapat menjangkaunya.
-- **Diblokir**: koneksi yang ditolak dalam 24 jam terakhir. Perlu **Catat koneksi yang diblokir** di halaman Lanjutan dan membaca jurnal sistem, sehingga pengguna Anda harus berada di grup `wheel` atau `systemd-journal`.
+- **Diblokir**: koneksi yang ditolak dalam 24 jam terakhir. Perlu **Catat koneksi yang diblokir** di halaman Lanjutan dan membaca jurnal sistem, sehingga pengguna Anda harus diizinkan membaca jurnal sistem (secara bawaan, grup `wheel`, `adm` atau `systemd-journal`).
 - **Lanjutan**: **Backend**, opsi perlindungan, **Bagikan koneksi Internet**, **Antarmuka pilihan**, serta ekspor dan impor konfigurasi.
 
 Profil **Rumah**, **Jaringan publik**, dan **Khusus** hanya mengisi opsi di halaman Lanjutan; profil tidak disimpan.
@@ -81,5 +81,5 @@ Versi sebelumnya (0.0.0) memakai `config.conf` dan `rules.fw`. Pada start atau s
 - **Status "Berubah".** Program lain mengubah aturan. Matikan lalu hidupkan lagi firewall untuk memulihkannya.
 - **Konflik.** Firewall lain sedang aktif. Nonaktifkan ufw atau firewalld agar hanya satu yang tersisa.
 - **Docker.** Port yang dipublikasikan Docker tidak melewati aturan ini. Peringatan muncul selama antarmuka `docker0` ada. Batasi port tersebut di pengaturan Docker.
-- **Halaman Diblokir kosong atau galat akses.** Aktifkan **Catat koneksi yang diblokir**, tambahkan pengguna Anda ke `wheel` atau `systemd-journal`, lalu masuk lagi.
+- **Halaman Diblokir kosong atau galat akses.** Aktifkan **Catat koneksi yang diblokir**, izinkan pengguna Anda membaca jurnal sistem (secara bawaan, grup `wheel`, `adm` atau `systemd-journal`), lalu masuk lagi.
 - **Semua diblokir.** Konfigurasi tersimpan tidak dapat dibaca, sehingga aturan bawaan digunakan. Peringatan menyebutkan alasannya; perbaiki atau simpan ulang berkas.

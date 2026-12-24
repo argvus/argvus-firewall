@@ -14,7 +14,7 @@ Mở **ARGVUS Firewall** từ menu ứng dụng, chạy `argvus firewall`, hoặ
 - **Tổng quan**: công tắc **Tường lửa**, **Khởi động cùng hệ thống**, **Hồ sơ bảo vệ** và **Các kết nối đến khác** (Chặn hoặc Cho phép), áp dụng khi không có quy tắc nào khớp.
 - **Quy tắc**: các quy tắc của bạn, đọc từ trên xuống dưới. Quy tắc khớp đầu tiên sẽ quyết định.
 - **Đang lắng nghe**: các chương trình đang chờ kết nối và ai có thể truy cập chúng.
-- **Đã chặn**: các kết nối bị từ chối trong 24 giờ qua. Cần bật **Ghi lại kết nối bị chặn** ở trang Nâng cao, và trang này đọc nhật ký hệ thống nên người dùng phải thuộc nhóm `wheel` hoặc `systemd-journal`.
+- **Đã chặn**: các kết nối bị từ chối trong 24 giờ qua. Cần bật **Ghi lại kết nối bị chặn** ở trang Nâng cao, và trang này đọc nhật ký hệ thống nên người dùng phải được phép đọc nhật ký hệ thống (mặc định là các nhóm `wheel`, `adm` hoặc `systemd-journal`).
 - **Nâng cao**: **Backend**, các tùy chọn bảo vệ, **Chia sẻ kết nối Internet**, **Giao diện ưa dùng**, và xuất/nhập cấu hình.
 
 Các hồ sơ **Nhà**, **Mạng công cộng** và **Tùy chỉnh** chỉ điền các tùy chọn ở trang Nâng cao; chúng không được lưu.
@@ -81,5 +81,5 @@ Phiên bản trước (0.0.0) dùng `config.conf` và `rules.fw`. Khi khởi đ�
 - **Trạng thái "Đã bị thay đổi".** Một chương trình khác đã thay đổi các quy tắc. Hãy tắt rồi bật lại tường lửa để khôi phục.
 - **Xung đột.** Có tường lửa khác đang hoạt động. Hãy tắt ufw hoặc firewalld để chỉ còn một.
 - **Docker.** Các cổng do Docker công bố không đi qua các quy tắc này. Cảnh báo xuất hiện khi giao diện `docker0` tồn tại. Hãy giới hạn các cổng đó trong cài đặt của chính Docker.
-- **Trang Đã chặn trống hoặc lỗi truy cập.** Bật **Ghi lại kết nối bị chặn**, thêm người dùng của bạn vào `wheel` hoặc `systemd-journal`, rồi đăng nhập lại.
+- **Trang Đã chặn trống hoặc lỗi truy cập.** Bật **Ghi lại kết nối bị chặn**, cho phép người dùng của bạn đọc nhật ký hệ thống (mặc định là các nhóm `wheel`, `adm` hoặc `systemd-journal`), rồi đăng nhập lại.
 - **Mọi thứ đều bị chặn.** Không đọc được cấu hình đã lưu, nên các quy tắc mặc định đang được dùng. Cảnh báo nêu lý do; hãy sửa hoặc lưu lại tệp.

@@ -14,7 +14,7 @@ Open **ARGVUS Firewall** from the application menu, run `argvus firewall`, or us
 - **Overview**: the **Firewall** switch, **Start with the system**, the **Protection profile** and **Other incoming connections** (Block or Allow), which applies when no rule matches.
 - **Rules**: your rules, read from top to bottom. The first rule that matches decides.
 - **Listening**: programs that wait for connections and who can reach them.
-- **Blocked**: connections refused in the last 24 hours. It needs **Log blocked connections** on the Advanced page and reads the system journal, so your user must be in the `wheel` or `systemd-journal` group.
+- **Blocked**: connections refused in the last 24 hours. It needs **Log blocked connections** on the Advanced page and reads the system journal, so your user must be allowed to read the system journal (by default, the `wheel`, `adm` or `systemd-journal` groups).
 - **Advanced**: **Backend**, the protection options, **Share the Internet connection**, **Preferred interface**, and the export and import of the configuration.
 
 The profiles **Home**, **Public network** and **Custom** only fill the options of Advanced; they are not stored.
@@ -81,5 +81,5 @@ The previous version (0.0.0) used `config.conf` and `rules.fw`. On the first sta
 - **Changed state.** Another program changed the rules. Turn the firewall off and on again to restore them.
 - **Conflict.** Another firewall is active. Disable ufw or firewalld so that only one remains.
 - **Docker.** Ports published by Docker do not pass through these rules. The warning appears while the `docker0` interface exists. Restrict those ports in Docker's own settings.
-- **Empty Blocked page or an access error.** Turn on **Log blocked connections**, add your user to `wheel` or `systemd-journal`, and sign in again.
+- **Empty Blocked page or an access error.** Turn on **Log blocked connections**, allow your user to read the system journal (by default, the `wheel`, `adm` or `systemd-journal` groups), and sign in again.
 - **Everything is blocked.** The saved configuration could not be read, so the default rules are in use. The warning gives the reason; fix or save the file again.

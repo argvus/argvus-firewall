@@ -14,7 +14,7 @@ ARGVUS Firewall, diğer bilgisayarlardan gelen hangi bağlantıların bu bilgisa
 - **Genel Bakış**: **Güvenlik Duvarı** anahtarı, **Sistemle birlikte başlat**, **Koruma profili** ve hiçbir kural eşleşmediğinde geçerli olan **Diğer gelen bağlantılar** (Engelle veya İzin ver).
 - **Kurallar**: Kurallarınız, yukarıdan aşağıya okunur. İlk eşleşen kural karar verir.
 - **Dinleyenler**: Bağlantı bekleyen programlar ve bunlara kimin erişebileceği.
-- **Engellenenler**: Son 24 saatte reddedilen bağlantılar. Gelişmiş sayfasında **Engellenen bağlantıları kaydet** açık olmalıdır ve bu sayfa sistem günlüğünü okur; bu yüzden kullanıcınız `wheel` veya `systemd-journal` grubunda olmalıdır.
+- **Engellenenler**: Son 24 saatte reddedilen bağlantılar. Gelişmiş sayfasında **Engellenen bağlantıları kaydet** açık olmalıdır ve bu sayfa sistem günlüğünü okur; bu yüzden kullanıcınızın sistem günlüğünü okuma iznine sahip olması gerekir (varsayılan olarak `wheel`, `adm` veya `systemd-journal` grupları).
 - **Gelişmiş**: **Arka uç**, koruma seçenekleri, **İnternet bağlantısını paylaş**, **Tercih edilen arayüz** ve yapılandırmanın dışa ve içe aktarılması.
 
 **Ev**, **Herkese açık ağ** ve **Özel** profiller yalnızca Gelişmiş sayfasındaki seçenekleri doldurur; kaydedilmezler.
@@ -81,5 +81,5 @@ Bir terminalde sorulduğunda 30 saniye içinde `y` veya `yes` yanıtı verin. Te
 - **"Değiştirildi" durumu.** Başka bir program kuralları değiştirdi. Geri yüklemek için güvenlik duvarını kapatıp yeniden açın.
 - **Çakışma.** Başka bir güvenlik duvarı etkin. Yalnızca biri kalacak şekilde ufw veya firewalld'yi devre dışı bırakın.
 - **Docker.** Docker'ın yayımladığı bağlantı noktaları bu kurallardan geçmez. Uyarı, `docker0` arayüzü var olduğu sürece görünür. Bu bağlantı noktalarını Docker'ın kendi ayarlarında kısıtlayın.
-- **Engellenenler sayfası boş ya da erişim hatası.** **Engellenen bağlantıları kaydet** seçeneğini açın, kullanıcınızı `wheel` veya `systemd-journal` grubuna ekleyin ve yeniden oturum açın.
+- **Engellenenler sayfası boş ya da erişim hatası.** **Engellenen bağlantıları kaydet** seçeneğini açın, kullanıcınıza sistem günlüğünü okuma izni verin (varsayılan olarak `wheel`, `adm` veya `systemd-journal` grupları) ve yeniden oturum açın.
 - **Her şey engellendi.** Kaydedilmiş yapılandırma okunamadığı için varsayılan kurallar kullanılıyor. Uyarı nedeni gösterir; dosyayı düzeltin ya da yeniden kaydedin.
