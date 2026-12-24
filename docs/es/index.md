@@ -34,6 +34,19 @@ Para permitir el puerto 8080 solo para la red local:
 
 **Nombre** es opcional; si está vacío, se usan los puertos como nombre. **Interfaz** es opcional, por ejemplo `eno1`, `wlan0` o `virbr*`. Los preajustes de servicio, como SSH o Samba, rellenan los puertos por usted. Los puertos admiten valores sueltos y rangos, como `80, 443, 5000-5010`. En **¿Quién puede acceder?** hay Cualquiera, Red local, Cualquiera (IPv4) y Solo estas direcciones, como `192.168.0.0/24, 10.0.0.5`. Una regla se aplica a IPv4 e IPv6, salvo Cualquiera (IPv4), que solo cubre IPv4.
 
+## Ejemplo: permitir SSH solo en la red local
+
+1. Abra **Reglas** y elija **Nueva regla** (`Ctrl+N` en la ventana, `n` en la terminal).
+2. Elija el servicio predefinido **SSH**, que completa TCP y el puerto 22.
+3. En **Acción**, deje **Permitir**.
+4. En **¿Quién puede acceder?**, elija **Red local**.
+5. Elija **Guardar regla** y aplique los cambios (`Ctrl+S` en la ventana, `a` en la terminal).
+6. Desde otro equipo de la red local, ejecute `ssh usuario@IP-de-este-equipo`. Si la conexión funciona, elija **Conservar** en un plazo de 30 segundos.
+
+Si SSH usa otro puerto, como 2222, elija **Personalizada** en lugar del servicio, con **Protocolo** TCP y **Puertos** `2222`, y pruebe con `ssh -p 2222`.
+
+Para aceptar solo una red, elija **Solo estas direcciones** y escriba `192.168.0.0/24` en **Direcciones**.
+
 ## Aplicar cambios con seguridad
 
 Los cambios quedan en un borrador hasta que los aplica. Con el cortafuegos encendido, las nuevas reglas entran en uso de inmediato y tiene 30 segundos para conservarlas. Sin respuesta, o si el programa se cierra, vuelven las reglas anteriores y el archivo de configuración no cambia. El archivo se guarda solo después de confirmar. Un cambio que solo renombra una regla o desactiva una no pide confirmación. Con el cortafuegos apagado, aplicar solo guarda el archivo.

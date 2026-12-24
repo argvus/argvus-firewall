@@ -34,6 +34,19 @@ Yalnızca yerel ağa 8080 numaralı bağlantı noktasını açmak için:
 
 **Ad** isteğe bağlıdır; boş bırakılırsa bağlantı noktaları ad olarak kullanılır. **Arayüz** de isteğe bağlıdır; örneğin `eno1`, `wlan0` veya `virbr*`. SSH veya Samba gibi hizmet ön ayarları bağlantı noktalarını sizin yerinize doldurur. Bağlantı noktalarına tek değer ya da aralık yazılabilir, örneğin `80, 443, 5000-5010`. **Kim erişebilir?** seçeneğinde Herkes, Yerel ağ, Herkes (IPv4) ve Yalnızca bu adresler bulunur; örneğin `192.168.0.0/24, 10.0.0.5`. Kural IPv4 ve IPv6 için geçerlidir; yalnızca Herkes (IPv4) IPv4 için geçerlidir.
 
+## Örnek: SSH'a yalnızca yerel ağdan izin vermek
+
+1. **Kurallar**'ı açın ve **Yeni kural**'ı seçin (pencerede `Ctrl+N`, terminalde `n`).
+2. Hazır **SSH** hizmetini seçin. TCP ve 22. port otomatik dolar.
+3. **Eylem** alanında **İzin ver** seçili kalsın.
+4. **Kim erişebilir?** alanında **Yerel ağ**'ı seçin.
+5. **Kuralı kaydet**'i seçin ve değişiklikleri uygulayın (pencerede `Ctrl+S`, terminalde `a`).
+6. Yerel ağdaki başka bir bilgisayardan `ssh kullanici@bu-bilgisayarin-IP` komutunu çalıştırın. Bağlantı çalışırsa 30 saniye içinde **Koru**'yu seçin.
+
+SSH başka bir port kullanıyorsa, örneğin 2222, hizmet yerine **Özel**'i seçin; **Protokol** TCP, **Portlar** `2222` olsun ve `ssh -p 2222` ile deneyin.
+
+Yalnızca bir ağa izin vermek için **Yalnızca bu adresler**'i seçin ve **Adresler** alanına `192.168.0.0/24` yazın.
+
 ## Değişiklikleri güvenle uygulama
 
 Değişiklikler, siz uygulayana kadar taslakta kalır. Güvenlik duvarı açıkken yeni kurallar hemen devreye girer ve bunları tutmak için 30 saniyeniz olur. Yanıt verilmezse veya program kapanırsa önceki kurallar geri gelir ve yapılandırma dosyası değişmez. Dosya yalnızca onayladıktan sonra kaydedilir. Yalnızca bir kuralın adını değiştiren ya da bir kuralı devre dışı bırakan değişiklik onay istemez. Güvenlik duvarı kapalıyken uygulamak yalnızca dosyayı kaydeder.

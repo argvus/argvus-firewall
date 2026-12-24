@@ -34,6 +34,19 @@ Para permitir a porta 8080 somente para a rede local:
 
 **Nome** é opcional; quando está vazio, as portas são usadas como nome. **Interface** é opcional, por exemplo `eno1`, `wlan0` ou `virbr*`. Predefinições de serviço, como SSH ou Samba, preenchem as portas para você. As portas aceitam valores isolados e intervalos, como `80, 443, 5000-5010`. Em **Quem pode acessar?** há Qualquer um, Rede local, Qualquer um (IPv4) e Somente estes endereços, como `192.168.0.0/24, 10.0.0.5`. Uma regra vale para IPv4 e IPv6, exceto Qualquer um (IPv4), que vale só para IPv4.
 
+## Exemplo: liberar SSH só para a rede local
+
+1. Abra **Regras** e escolha **Nova regra** (`Ctrl+N` na janela, `n` no terminal).
+2. Escolha o serviço pronto **SSH**, que preenche TCP e a porta 22.
+3. Em **Ação**, deixe **Permitir**.
+4. Em **Quem pode acessar?**, escolha **Rede local**.
+5. Escolha **Salvar regra** e aplique as alterações (`Ctrl+S` na janela, `a` no terminal).
+6. De outro computador da rede local, execute `ssh usuario@IP-desta-máquina`. Se a conexão funcionar, escolha **Manter** em até 30 segundos.
+
+Se o SSH usa outra porta, como 2222, escolha **Personalizada** no lugar do serviço, com **Protocolo** TCP e **Portas** `2222`, e teste com `ssh -p 2222`.
+
+Para aceitar só uma rede, escolha **Somente estes endereços** e digite `192.168.0.0/24` em **Endereços**.
+
 ## Aplicar alterações com segurança
 
 As alterações ficam em um rascunho até você aplicá-las. Com o firewall ligado, as novas regras entram em uso na hora e você tem 30 segundos para mantê-las. Sem resposta, ou se o programa for fechado, as regras anteriores voltam e o arquivo de configuração não muda. O arquivo só é salvo depois da sua confirmação. Uma alteração que apenas renomeia uma regra ou desativa uma não pede confirmação. Com o firewall desligado, aplicar apenas salva o arquivo.

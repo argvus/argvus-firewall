@@ -34,6 +34,19 @@ To allow port 8080 only for the local network:
 
 **Name** is optional; when it is empty, the ports are used as the name. **Interface** is optional, for example `eno1`, `wlan0` or `virbr*`. Service presets such as SSH or Samba fill the ports for you. Ports accept single values and ranges, such as `80, 443, 5000-5010`. **Who can access?** offers Anyone, Local network, Anyone (IPv4) and Only these addresses, such as `192.168.0.0/24, 10.0.0.5`. A rule covers IPv4 and IPv6, except Anyone (IPv4), which covers IPv4 only.
 
+## Example: allow SSH only for the local network
+
+1. Open **Rules** and choose **New rule** (`Ctrl+N` in the window, `n` in the terminal).
+2. Choose the ready-made **SSH** service, which sets TCP and port 22.
+3. Keep **Action** as **Allow**.
+4. Set **Who can access?** to **Local network**.
+5. Choose **Save rule**, then apply the changes (`Ctrl+S` in the window, `a` in the terminal).
+6. From another computer on the local network, run `ssh user@IP-of-this-computer`. If the connection works, choose **Keep** within 30 seconds.
+
+If SSH uses another port, such as 2222, choose **Custom** instead of the service, with **Protocol** TCP and **Ports** `2222`, then test with `ssh -p 2222`.
+
+To accept only one network, choose **Only these addresses** and enter `192.168.0.0/24` in **Addresses**.
+
 ## Applying changes safely
 
 Changes stay in a draft until you apply them. When the firewall is on, the new rules take effect at once and you have 30 seconds to keep them. Without an answer, or if the program closes, the previous rules come back and the configuration file is not changed. The file is saved only after you confirm. A change that only renames a rule or disables one does not ask. While the firewall is off, applying only saves the file.

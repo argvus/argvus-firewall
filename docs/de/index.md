@@ -34,6 +34,19 @@ Um Port 8080 nur für das lokale Netzwerk zu erlauben:
 
 **Name** ist optional; ist er leer, werden die Ports als Name verwendet. **Schnittstelle** ist optional, zum Beispiel `eno1`, `wlan0` oder `virbr*`. Dienstvorlagen wie SSH oder Samba füllen die Ports für Sie aus. Ports akzeptieren einzelne Werte und Bereiche, wie `80, 443, 5000-5010`. Bei **Wer darf zugreifen?** stehen Alle, Lokales Netzwerk, Alle (IPv4) und Nur diese Adressen zur Auswahl, etwa `192.168.0.0/24, 10.0.0.5`. Eine Regel gilt für IPv4 und IPv6, außer Alle (IPv4), das nur IPv4 abdeckt.
 
+## Beispiel: SSH nur für das lokale Netzwerk erlauben
+
+1. Öffnen Sie **Regeln** und wählen Sie **Neue Regel** (`Strg+N` im Fenster, `n` im Terminal).
+2. Wählen Sie den fertigen Dienst **SSH**, der TCP und Port 22 einträgt.
+3. Lassen Sie unter **Aktion** den Wert **Erlauben**.
+4. Stellen Sie unter **Wer darf zugreifen?** den Wert **Lokales Netzwerk** ein.
+5. Wählen Sie **Regel speichern** und wenden Sie die Änderungen an (`Strg+S` im Fenster, `a` im Terminal).
+6. Führen Sie von einem anderen Computer im lokalen Netzwerk `ssh benutzer@IP-dieses-Computers` aus. Wenn die Verbindung klappt, wählen Sie innerhalb von 30 Sekunden **Behalten**.
+
+Wenn SSH einen anderen Port nutzt, etwa 2222, wählen Sie statt des Dienstes **Eigene**, mit **Protokoll** TCP und **Ports** `2222`, und testen Sie mit `ssh -p 2222`.
+
+Um nur ein Netz zuzulassen, wählen Sie **Nur diese Adressen** und tragen unter **Adressen** `192.168.0.0/24` ein.
+
 ## Änderungen sicher anwenden
 
 Änderungen bleiben im Entwurf, bis Sie sie anwenden. Ist die Firewall eingeschaltet, wirken die neuen Regeln sofort und Sie haben 30 Sekunden, um sie zu behalten. Ohne Antwort oder wenn das Programm geschlossen wird, kehren die vorherigen Regeln zurück und die Konfigurationsdatei bleibt unverändert. Die Datei wird erst nach Ihrer Bestätigung gespeichert. Eine Änderung, die nur einen Namen umbenennt oder eine Regel deaktiviert, fragt nicht nach. Ist die Firewall ausgeschaltet, speichert das Anwenden nur die Datei.

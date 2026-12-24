@@ -34,6 +34,19 @@ Phím tắt: trong cửa sổ, Ctrl+1 đến Ctrl+5 chuyển trang, Ctrl+N tạo
 
 **Tên** là tùy chọn; khi để trống, các cổng được dùng làm tên. **Giao diện mạng** cũng là tùy chọn, ví dụ `eno1`, `wlan0` hoặc `virbr*`. Các mẫu dịch vụ như SSH hoặc Samba sẽ tự điền cổng. Cổng chấp nhận giá trị đơn lẻ và dải, ví dụ `80, 443, 5000-5010`. Mục **Ai được truy cập?** có các lựa chọn Bất kỳ ai, Mạng cục bộ, Bất kỳ ai (IPv4) và Chỉ các địa chỉ này, ví dụ `192.168.0.0/24, 10.0.0.5`. Quy tắc áp dụng cho cả IPv4 và IPv6, trừ Bất kỳ ai (IPv4) chỉ áp dụng cho IPv4.
 
+## Ví dụ: chỉ cho phép SSH từ mạng cục bộ
+
+1. Mở **Quy tắc** và chọn **Quy tắc mới** (`Ctrl+N` trong cửa sổ, `n` trong terminal).
+2. Chọn dịch vụ có sẵn **SSH**, dịch vụ này điền TCP và cổng 22.
+3. Ở **Hành động**, giữ **Cho phép**.
+4. Ở **Ai được truy cập?**, chọn **Mạng cục bộ**.
+5. Chọn **Lưu quy tắc**, rồi áp dụng thay đổi (`Ctrl+S` trong cửa sổ, `a` trong terminal).
+6. Từ máy tính khác trong mạng cục bộ, chạy `ssh người-dùng@IP-của-máy-này`. Nếu kết nối được, chọn **Giữ** trong vòng 30 giây.
+
+Nếu SSH dùng cổng khác, ví dụ 2222, hãy chọn **Tùy chỉnh** thay cho dịch vụ, đặt **Giao thức** TCP và **Cổng** `2222`, rồi kiểm tra bằng `ssh -p 2222`.
+
+Để chỉ cho một mạng, chọn **Chỉ các địa chỉ này** và nhập `192.168.0.0/24` vào **Địa chỉ**.
+
 ## Áp dụng thay đổi an toàn
 
 Thay đổi được giữ trong bản nháp cho đến khi bạn áp dụng. Khi tường lửa đang bật, quy tắc mới có hiệu lực ngay và bạn có 30 giây để giữ lại. Nếu không trả lời, hoặc chương trình bị đóng, các quy tắc trước đó sẽ quay lại và tệp cấu hình không thay đổi. Tệp chỉ được lưu sau khi bạn xác nhận. Thay đổi chỉ đổi tên quy tắc hoặc tắt một quy tắc sẽ không yêu cầu xác nhận. Khi tường lửa đang tắt, áp dụng chỉ lưu tệp.

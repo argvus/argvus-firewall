@@ -34,6 +34,19 @@ Pour autoriser le port 8080 uniquement pour le réseau local :
 
 **Nom** est facultatif ; lorsqu'il est vide, les ports servent de nom. **Interface** est facultative, par exemple `eno1`, `wlan0` ou `virbr*`. Des préréglages de service, comme SSH ou Samba, remplissent les ports à votre place. Les ports acceptent des valeurs isolées et des plages, comme `80, 443, 5000-5010`. Sous **Qui peut accéder ?** figurent Tout le monde, Réseau local, Tout le monde (IPv4) et Seulement ces adresses, comme `192.168.0.0/24, 10.0.0.5`. Une règle s'applique à IPv4 et IPv6, sauf Tout le monde (IPv4), qui ne couvre que IPv4.
 
+## Exemple : autoriser SSH uniquement sur le réseau local
+
+1. Ouvrez **Règles** et choisissez **Nouvelle règle** (`Ctrl+N` dans la fenêtre, `n` dans le terminal).
+2. Choisissez le service prêt à l'emploi **SSH**, qui remplit TCP et le port 22.
+3. Dans **Action**, laissez **Autoriser**.
+4. Dans **Qui peut accéder ?**, choisissez **Réseau local**.
+5. Choisissez **Enregistrer la règle**, puis appliquez les modifications (`Ctrl+S` dans la fenêtre, `a` dans le terminal).
+6. Depuis un autre ordinateur du réseau local, exécutez `ssh utilisateur@IP-de-cet-ordinateur`. Si la connexion fonctionne, choisissez **Garder** dans les 30 secondes.
+
+Si SSH utilise un autre port, comme 2222, choisissez **Personnalisée** à la place du service, avec **Protocole** TCP et **Ports** `2222`, puis testez avec `ssh -p 2222`.
+
+Pour n'accepter qu'un réseau, choisissez **Seulement ces adresses** et saisissez `192.168.0.0/24` dans **Adresses**.
+
 ## Appliquer les changements en toute sécurité
 
 Les changements restent dans un brouillon jusqu'à leur application. Lorsque le pare-feu est actif, les nouvelles règles prennent effet immédiatement et vous avez 30 secondes pour les garder. Sans réponse, ou si le programme se ferme, les règles précédentes reviennent et le fichier de configuration n'est pas modifié. Le fichier n'est enregistré qu'après votre confirmation. Un changement qui renomme seulement une règle ou en désactive une ne demande pas de confirmation. Lorsque le pare-feu est arrêté, appliquer enregistre seulement le fichier.

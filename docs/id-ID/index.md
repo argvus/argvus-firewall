@@ -34,6 +34,19 @@ Untuk mengizinkan port 8080 hanya untuk jaringan lokal:
 
 **Nama** bersifat opsional; jika kosong, port dipakai sebagai nama. **Antarmuka** bersifat opsional, misalnya `eno1`, `wlan0`, atau `virbr*`. Preset layanan seperti SSH atau Samba mengisi port untuk Anda. Port menerima nilai tunggal dan rentang, seperti `80, 443, 5000-5010`. Di **Siapa yang dapat mengakses?** tersedia Siapa saja, Jaringan lokal, Siapa saja (IPv4), dan Hanya alamat ini, seperti `192.168.0.0/24, 10.0.0.5`. Aturan berlaku untuk IPv4 dan IPv6, kecuali Siapa saja (IPv4) yang hanya mencakup IPv4.
 
+## Contoh: izinkan SSH hanya untuk jaringan lokal
+
+1. Buka **Aturan** dan pilih **Aturan baru** (`Ctrl+N` di jendela, `n` di terminal).
+2. Pilih layanan siap pakai **SSH**, yang mengisi TCP dan port 22.
+3. Di **Tindakan**, biarkan **Izinkan**.
+4. Di **Siapa yang dapat mengakses?**, pilih **Jaringan lokal**.
+5. Pilih **Simpan aturan**, lalu terapkan perubahan (`Ctrl+S` di jendela, `a` di terminal).
+6. Dari komputer lain di jaringan lokal, jalankan `ssh pengguna@IP-komputer-ini`. Jika koneksi berhasil, pilih **Pertahankan** dalam 30 detik.
+
+Jika SSH memakai port lain, misalnya 2222, pilih **Khusus** sebagai ganti layanan, dengan **Protokol** TCP dan **Port** `2222`, lalu uji dengan `ssh -p 2222`.
+
+Untuk hanya menerima satu jaringan, pilih **Hanya alamat ini** dan isi `192.168.0.0/24` di **Alamat**.
+
 ## Menerapkan perubahan dengan aman
 
 Perubahan tetap berada di draf sampai Anda menerapkannya. Saat firewall aktif, aturan baru langsung berlaku dan Anda punya 30 detik untuk mempertahankannya. Tanpa jawaban, atau jika program ditutup, aturan sebelumnya kembali dan berkas konfigurasi tidak berubah. Berkas hanya disimpan setelah Anda mengonfirmasi. Perubahan yang hanya mengganti nama aturan atau menonaktifkannya tidak meminta konfirmasi. Saat firewall mati, menerapkan hanya menyimpan berkas.
