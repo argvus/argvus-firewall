@@ -18,24 +18,76 @@ jobs:
     container: archlinux:latest
 
     steps:
-      - name: Install validation tools
-        run: |
-          pacman -Syu --noconfirm --needed base-devel git namcap pacman-contrib shellcheck sudo
-
       - name: Checkout source
         uses: actions/checkout@v7
 
-      # makepkg refuses to run as root.
-      - name: Prepare build user
+      - name: Install validation tools
+        run: |
+          # gtk4 links the window; the kernel tests run iptables and nftables.
+          pacman -Syu --noconfirm --needed base-devel cargo git gtk4 iptables nftables namcap pacman-contrib shellcheck sudo
+
+      - name: Checkout argvus workspace
+        uses: actions/checkout@v7
+        with:
+          repository: argvus/argvus
+          path: argvus-src
+          persist-credentials: false
+
+      - name: Link argvus beside the package
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Cargo.toml reaches the shared crates through ../argvus/crates.
+          ln -s "$GITHUB_WORKSPACE/argvus-src" "$GITHUB_WORKSPACE/../argvus"
+
+      - name: Prepare unprivileged build user
         run: |
           useradd --create-home --shell /bin/bash builder
+          printf 'builder ALL=(ALL) NOPASSWD: ALL\n' >/etc/sudoers.d/builder
           chown -R builder:builder "$GITHUB_WORKSPACE"
 
       - name: Validate repository
         shell: bash
         run: |
           set -euo pipefail
-          sudo -u builder env HOME=/home/builder make validate
+          sudo -u builder make check
+          sudo -u builder make validate
+
+      - name: Build local package
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo -u builder make package
+
+      - name: Lint CI PKGBUILD with namcap
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$(namcap packaging/archlinux/pkgbuilds/remote/PKGBUILD 2>&1)" || status=$?
+          status="${status:-0}"
+          printf '%s\n' "$output"
+          unexpected="$(printf '%s\n' "$output" | grep -v 'E: Missing checksums' || true)"
+          if [[ "$status" -ne 0 && "$unexpected" == *' E: '* ]]; then
+            exit "$status"
+          fi
+
+      - name: Lint local PKGBUILD with namcap
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$(namcap packaging/archlinux/pkgbuilds/local/PKGBUILD 2>&1)" || status=$?
+          status="${status:-0}"
+          printf '%s\n' "$output"
+          unexpected="$(printf '%s\n' "$output" | grep -v 'E: Missing checksums' || true)"
+          if [[ "$status" -ne 0 && "$unexpected" == *' E: '* ]]; then
+            exit "$status"
+          fi
+
+      - name: Lint built package with namcap
+        shell: bash
+        run: |
+          set -euo pipefail
+          namcap build/dist/*.pkg.tar.zst
 
   spellcheck:
     name: Spellcheck

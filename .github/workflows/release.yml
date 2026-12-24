@@ -29,14 +29,29 @@ jobs:
       contents: write
 
     steps:
-      - name: Install packaging tools
-        run: |
-          pacman -Syu --noconfirm --needed git namcap pacman-contrib shellcheck sudo
-
       - name: Checkout source
         uses: actions/checkout@v7
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+
+      - name: Install packaging tools
+        run: |
+          # makepkg runs with --nodeps below; gtk4 links the window; the kernel tests run iptables and nftables.
+          pacman -Syu --noconfirm --needed cargo git gtk4 iptables nftables namcap pacman-contrib shellcheck sudo
+
+      - name: Checkout argvus workspace
+        uses: actions/checkout@v7
+        with:
+          repository: argvus/argvus
+          path: argvus-src
+          persist-credentials: false
+
+      - name: Link argvus beside the package
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Cargo.toml reaches the shared crates through ../argvus/crates.
+          ln -s "$GITHUB_WORKSPACE/argvus-src" "$GITHUB_WORKSPACE/../argvus"
 
       - name: Prepare build user
         run: |
@@ -60,15 +75,14 @@ jobs:
         run: |
           set -euo pipefail
 
-          tag="$RELEASE_TAG"
-          if [[ ! "$tag" =~ ^v[0-9]+(\.[0-9]+)*([._+-][A-Za-z0-9]+)*$ ]]; then
-            echo "Unsupported version tag: ${tag}" >&2
+          version="${RELEASE_TAG#v}"
+          if [[ ! "$version" =~ ^[0-9]+(\.[0-9]+)*([._+-][A-Za-z0-9]+)*$ ]]; then
+            echo "Unsupported version tag: ${RELEASE_TAG}" >&2
             exit 1
           fi
-          version="${tag#v}"
 
-          if grep -qE '^url=""|^url=$' "packaging/arch/remote/PKGBUILD"; then
-            echo "::error::url is not set in packaging/arch/remote/PKGBUILD (required to fetch the tag source archive)."
+          if grep -qE '^url=""|^url=$' "packaging/archlinux/pkgbuilds/remote/PKGBUILD"; then
+            echo "::error::url is not set in packaging/archlinux/pkgbuilds/remote/PKGBUILD (required to fetch the tag source archive)."
             exit 1
           fi
 
@@ -77,7 +91,7 @@ jobs:
             exit 1
           fi
 
-          sed -i "s/^pkgver=.*/pkgver=${version}/" "packaging/arch/remote/PKGBUILD"
+          sed -i "s/^pkgver=.*/pkgver=${version}/" "packaging/archlinux/pkgbuilds/remote/PKGBUILD"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
 
       - name: Install build dependencies
@@ -86,7 +100,7 @@ jobs:
           set -euo pipefail
           # makepkg runs with --nodeps because ARGVUS packages cannot be installed
           # during a release, so the other build requirements are installed here.
-          cd "packaging/arch/remote"
+          cd "packaging/archlinux/pkgbuilds/remote"
           srcinfo="$(sudo -u builder makepkg --printsrcinfo)"
           mapfile -t deps < <(awk -F' = ' '$1 ~ /^\t(make|check)depends(_x86_64)?$/ {print $2}' <<<"$srcinfo" |
             sed -E '/^argvus($|[-<>=])/d' | sort -u)
@@ -99,11 +113,11 @@ jobs:
         run: |
           set -euo pipefail
 
-          sudo -u builder env GITHUB_WORKSPACE="$GITHUB_WORKSPACE" bash -lc 'cd "$GITHUB_WORKSPACE/packaging/arch/remote" && updpkgsums'
+          sudo -u builder env GITHUB_WORKSPACE="$GITHUB_WORKSPACE" bash -lc 'cd "$GITHUB_WORKSPACE/packaging/archlinux/pkgbuilds/remote" && updpkgsums'
 
-          sudo -u builder env GITHUB_WORKSPACE="$GITHUB_WORKSPACE" bash -lc 'cd "$GITHUB_WORKSPACE/packaging/arch/remote" && makepkg --nodeps --noconfirm --needed --cleanbuild --clean --check'
+          sudo -u builder env GITHUB_WORKSPACE="$GITHUB_WORKSPACE" bash -lc 'cd "$GITHUB_WORKSPACE/packaging/archlinux/pkgbuilds/remote" && makepkg --nodeps --noconfirm --needed --cleanbuild --clean --check'
 
-          pkg_file="$(find "packaging/arch/remote" -maxdepth 1 -type f -name '*.pkg.tar.zst' -print -quit)"
+          pkg_file="$(find "packaging/archlinux/pkgbuilds/remote" -maxdepth 1 -type f -name '*.pkg.tar.zst' -print -quit)"
           if [[ -z "$pkg_file" ]]; then
             echo "Package file was not created." >&2
             exit 1
@@ -117,7 +131,6 @@ jobs:
       - name: Lint package with namcap
         shell: bash
         run: |
-          set -euo pipefail
           sudo -u builder namcap "${pkg_file}"
 
       - name: Write checksums
