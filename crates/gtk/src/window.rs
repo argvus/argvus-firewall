@@ -555,7 +555,7 @@ impl Ui {
         ("Enter", "hint.select"),
         ("Ctrl+N", "hint.new_rule"),
         ("Ctrl+S", "hint.apply"),
-        ("F5", "hint.refresh"),
+        ("F5", "hint.discard"),
         ("Esc", "hint.quit"),
       ],
     };
