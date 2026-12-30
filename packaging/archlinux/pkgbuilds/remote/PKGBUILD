@@ -18,7 +18,7 @@ depends=(
   'polkit'
   'systemd'
 )
-makedepends=('cargo' 'pkgconf')
+makedepends=('cargo' 'gtk4-layer-shell' 'pkgconf')
 install=argvus-firewall.install
 # Not packaged since 0.1: listed so that pacman keeps the edited files.
 backup=(
@@ -29,7 +29,7 @@ backup=(
 options=('!debug' '!lto')
 # The shared crates come from a fixed argvus commit, so a rebuild of the same
 # release reads the same sources. Update it together with Cargo.lock.
-_argvus_commit=2adf698ca8ee1f3037c9a1cfbf8e3e3054ba989e
+_argvus_commit=46dfdf11c6fd7949999864fb245954416752ed6f
 source=(
   "${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz"
   "argvus-${_argvus_commit}.tar.gz::https://github.com/argvus/argvus/archive/${_argvus_commit}.tar.gz"

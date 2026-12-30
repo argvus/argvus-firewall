@@ -18,7 +18,7 @@ depends=(
   'polkit'
   'systemd'
 )
-makedepends=('cargo' 'pkgconf')
+makedepends=('cargo' 'gtk4-layer-shell' 'pkgconf')
 install=argvus-firewall.install
 # Not packaged since 0.1: listed so that pacman keeps the edited files.
 backup=(

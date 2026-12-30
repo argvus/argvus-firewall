@@ -158,7 +158,7 @@ into every other catalog, and `crates/core/tests/catalogs.rs` must pass.
   binaries listed above, then the files of `packaging/archlinux/src`.
 - Dependencies: `argvus`, `gtk4`, `polkit`, `nftables`, `iptables`, `systemd`,
   `glib2`, `glibc`, `gcc-libs` and `hicolor-icon-theme`. Build dependencies:
-  `cargo` and `pkgconf`.
+  `cargo`, `gtk4-layer-shell` and `pkgconf`.
 - `common/argvus-firewall.install` copies `config.conf` and `rules.fw` to
   `/var/lib/argvus-firewall/old` before an upgrade, when `firewall.toml` does not
   exist; reloads the service after the upgrade; and disables the service before
