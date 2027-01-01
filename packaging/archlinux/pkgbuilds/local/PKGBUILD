@@ -1,6 +1,6 @@
 # Maintainer: William C. Canin
 pkgname=argvus-firewall
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="ARGVUS Firewall: rules, protections and blocked connections, on nftables or iptables"
 arch=('x86_64')
